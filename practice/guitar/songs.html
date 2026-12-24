@@ -1,0 +1,1083 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>吉他譜選曲簿</title>
+<style>
+/* Layout: Apple-style inset grouped lists. Songs view and lessons view share a hero; a song opens as an in-page sheet with four tabs. */
+:root{
+  --bg:#f5f5f7; --surface:#ffffff; --surface2:#ececf0; --fg:#1d1d1f; --fg2:#6e6e73; --line:#d9d9de;
+  --accent:#0071e3; --accent-ink:#ffffff;
+  --good:#1f8a3b; --good-bg:#e3f4e8; --warn:#b25e00; --warn-bg:#fdeed8; --bad:#c4251b; --bad-bg:#fde6e4;
+  --bar:#c9c9ce; --bar-on:#0071e3; --glass:rgba(245,245,247,.78);
+  --chord-bg:#eef4fd; --chord-fg:#0b3d7a; --flag:#b25e00; --flag-bg:#fdeed8;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --chord-bg:#2c2c2e; --chord-fg:#f5f5f7; --flag:#ffb340; --flag-bg:#35260b;
+  --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --fg:#f5f5f7; --fg2:#98989d; --line:#38383a;
+  --accent:#2997ff; --accent-ink:#00111f;
+  --good:#5fd47c; --good-bg:#12301c; --warn:#ffb340; --warn-bg:#35260b; --bad:#ff7066; --bad-bg:#3a1512;
+  --bar:#48484a; --bar-on:#2997ff; --glass:rgba(0,0,0,.72); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --chord-bg:#2c2c2e; --chord-fg:#f5f5f7; --flag:#ffb340; --flag-bg:#35260b;
+  --bg:#000000; --surface:#1c1c1e; --surface2:#2c2c2e; --fg:#f5f5f7; --fg2:#98989d; --line:#38383a;
+  --accent:#2997ff; --accent-ink:#00111f;
+  --good:#5fd47c; --good-bg:#12301c; --warn:#ffb340; --warn-bg:#35260b; --bad:#ff7066; --bad-bg:#3a1512;
+  --bar:#48484a; --bar-on:#2997ff; --glass:rgba(0,0,0,.72); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;padding-inline:16px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin-inline:auto}
+header.hero{padding-block:32px 14px}
+.eyebrow{font-size:13px;color:var(--fg2);letter-spacing:.04em}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:6px 0 10px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--fg2);max-width:62ch;margin:0 0 16px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  margin-inline:-16px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.bar-in{max-width:980px;margin-inline:auto;display:grid;gap:10px}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:10px;padding:0 12px;height:38px}
+.search svg{flex:none;color:var(--fg2)}
+.search input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:inherit;font-size:16px;outline:none;height:100%}
+.search input::placeholder{color:var(--fg2)}
+.search:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.row-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;background:var(--surface2);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--fg);font:inherit;font-size:13px;padding:5px 12px;border-radius:7px;cursor:pointer;min-height:30px}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.seg button:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lbl{font-size:12px;color:var(--fg2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:13px;padding:4px 11px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.count{margin-left:auto;font-size:13px;color:var(--fg2);font-variant-numeric:tabular-nums}
+
+main{padding-block:8px 40px}
+.grp{margin-top:26px}
+.grp h2{font-size:13px;font-weight:600;color:var(--fg2);letter-spacing:.03em;margin:0 0 8px 6px;display:flex;gap:8px;align-items:baseline}
+.grp h2 span{font-weight:400;font-variant-numeric:tabular-nums}
+.list{background:var(--surface);border-radius:14px;overflow:hidden}
+.cols,.song{display:grid;grid-template-columns:minmax(0,2.2fr) 56px 88px 108px 74px 66px 20px;gap:12px;align-items:center}
+.cols{padding:0 16px 6px;font-size:12px;color:var(--fg2)}
+.song{padding:11px 16px;border-top:1px solid var(--line);cursor:pointer}
+.song:first-child{border-top:0}
+.song:hover{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.song:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.name{min-width:0}
+.name b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.name small{color:var(--fg2);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.has{display:inline-block;font-size:11px;font-weight:600;color:var(--good);background:var(--good-bg);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.num{font-variant-numeric:tabular-nums;color:var(--fg2)}
+.key{font-family:var(--mono);font-size:13px}
+.capo{font-family:var(--mono);font-size:13px;color:var(--fg2)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;text-align:center}
+.d1{background:var(--good-bg);color:var(--good)} .d2{background:var(--warn-bg);color:var(--warn)} .d3{background:var(--bad-bg);color:var(--bad)}
+.meter{display:inline-flex;gap:2px;align-items:flex-end;height:16px}
+.meter i{width:5px;border-radius:2px;background:var(--bar);display:block}
+.meter i.on{background:var(--bar-on)}
+.meter i:nth-child(1){height:6px}.meter i:nth-child(2){height:8px}.meter i:nth-child(3){height:10px}.meter i:nth-child(4){height:13px}.meter i:nth-child(5){height:16px}
+.chev{color:var(--fg2);font-size:20px;line-height:1}
+.meta{display:none}
+.empty{padding:40px 16px;text-align:center;color:var(--fg2);background:var(--surface);border-radius:14px;margin-top:26px}
+footer{color:var(--fg2);font-size:13px;max-width:70ch;padding-bottom:48px}
+footer p{margin:0 0 8px}
+.flag{font-size:11px;font-weight:600;color:var(--flag);background:var(--flag-bg);border-radius:6px;padding:1px 7px;margin-left:6px}
+
+@media (max-width:720px){
+  .cols{display:none}
+  .song{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name pillc" "meta meterc";gap:6px 12px;padding:12px 16px}
+  .song .name{grid-area:name}
+  .song .y,.song .k,.song .c,.song .chev{display:none}
+  .song .pillc{grid-area:pillc;justify-self:end}
+  .song .meta{grid-area:meta;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .song .meterc{grid-area:meterc;justify-self:end}
+  .count{margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:no-preference){.song{transition:background .15s}}
+
+/* 技巧庫 */
+.lessons{display:grid;gap:10px;padding-bottom:48px}
+.lesson{background:var(--surface);border-radius:14px;overflow:hidden}
+.lesson summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:600;font-size:16px}
+.lesson summary::-webkit-details-marker{display:none}
+.lesson summary::after{content:"+";color:var(--fg2);font-size:20px;font-weight:400;margin-left:8px}
+.lesson[open] summary::after{content:"−"}
+.lesson summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lt{flex:1;min-width:0}
+.lc{font-size:12px;font-weight:600;color:var(--accent);background:var(--chord-bg);border-radius:999px;padding:2px 10px}
+.lb{padding:0 16px 16px;display:grid;gap:10px}
+.lb p{margin:0;color:var(--fg2)}
+.lb h4{margin:6px 0 0;font-size:13px;color:var(--fg2);font-weight:600}
+.lb ol,.lb ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.lb ul.chk{list-style:none;padding-left:0}
+.lb ul.chk li::before{content:"☐ ";color:var(--fg2)}
+.viz{display:grid;gap:4px;justify-content:start}
+.viz .vr{display:flex;gap:4px}
+.viz .vc{width:34px;text-align:center;font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.viz .va{width:34px;height:38px;border-radius:9px;background:var(--surface2);display:grid;place-items:center;font-size:20px;font-weight:700;color:var(--fg2)}
+.viz .va.h{color:var(--fg)}
+.relsongs{display:flex;flex-wrap:wrap;gap:6px}
+
+/* 歌曲頁 */
+.play{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--fg);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px);overflow-y:auto}
+.play[hidden]{display:none}
+.play-in{max-width:760px;margin-inline:auto;display:grid;gap:14px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ph h2{margin:2px 0 6px;font-size:26px;line-height:1.2;overflow-wrap:anywhere}
+.btn{display:inline-block;font-size:14px;font-weight:600;color:var(--accent);background:var(--surface2);border-radius:999px;padding:7px 16px;text-decoration:none;border:0;font-family:inherit;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--accent) 14%,var(--surface2))}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ph .btn{flex:none}
+.metas{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--fg2)}
+.metas b{color:var(--fg);font-weight:600;font-family:var(--mono)}
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--bg);padding-block:4px}
+.tabbar .seg{display:flex}
+.tabbar .seg button{flex:1;font-size:14px}
+.sect{display:grid;gap:14px}
+.sect[hidden]{display:none}
+.lane{position:relative;overflow:hidden;background:var(--surface);border-radius:14px;height:88px}
+.lane::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;margin-left:-1px;background:var(--accent);opacity:.25;z-index:1;pointer-events:none}
+.lane-track{position:absolute;left:0;top:0;height:100%;display:flex;gap:8px;align-items:center;padding-left:50%;transition:transform .22s ease}
+.blk{flex:none;width:76px;height:58px;border-radius:12px;background:var(--chord-bg);color:var(--chord-fg);display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:20px;position:relative;overflow:hidden;opacity:.5}
+.blk.on{opacity:1;box-shadow:0 0 0 2px var(--accent)}
+.blk .fill{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:0}
+.now{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--surface);border-radius:14px;padding:12px;display:grid;justify-items:center;align-content:start;gap:4px;min-height:196px;min-width:0}
+.card small{color:var(--fg2);font-size:12px}
+.card h3{margin:0;font-family:var(--mono);font-size:30px;line-height:1.1}
+.card.nx{opacity:.8}
+.card.nx h3{font-size:22px}
+.card svg,.used svg,.cdl svg{color:var(--fg);max-width:100%;height:auto}
+.nodiag{height:100px;display:grid;place-items:center;color:var(--fg2);font-size:13px}
+.big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.strum{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.sl{width:34px;height:46px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-size:22px;color:var(--fg2);font-weight:700}
+.sl.beat{box-shadow:inset 0 -3px 0 var(--line)}
+.sl.hit{color:var(--fg)}
+.sl.act{background:var(--accent);color:var(--accent-ink)}
+.pnote{font-size:13px;color:var(--fg2);text-align:center}
+.ctl{display:grid;gap:12px;background:var(--surface);border-radius:14px;padding:14px}
+.ctl-r{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.ctl label{font-size:13px;color:var(--fg2);display:flex;align-items:center;gap:8px}
+.ctl input[type=range]{width:160px;max-width:100%;accent-color:var(--accent)}
+.ctl select{font:inherit;font-size:14px;background:var(--surface2);color:var(--fg);border:0;border-radius:8px;padding:6px 10px}
+.ctl .bpmv{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:600;min-width:3ch}
+.pplay{border:0;font:inherit;font-size:16px;font-weight:700;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:10px 26px;cursor:pointer}
+.pplay:focus-visible,.pghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pghost{border:0;font:inherit;font-size:14px;font-weight:600;background:var(--surface2);color:var(--fg);border-radius:999px;padding:9px 16px;cursor:pointer}
+
+.used{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.used .u{background:var(--surface);border-radius:12px;padding:8px 10px;display:grid;justify-items:center;gap:2px;min-width:100px}
+.used h5{margin:0;font-family:var(--mono);font-size:16px}
+#p-chart{display:grid;gap:14px;margin-top:8px}
+.chsec h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--fg2);display:flex;gap:8px;align-items:baseline}
+.bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bc{border:0;font:inherit;background:var(--surface);color:var(--fg);border-radius:12px;padding:10px 4px;text-align:center;cursor:pointer;display:grid;gap:2px}
+.bc b{font-family:var(--mono);font-size:18px}
+.bc small{color:var(--fg2);font-size:11px}
+.bc:hover{background:var(--surface2)}
+.bc.on{box-shadow:0 0 0 2px var(--accent);background:var(--chord-bg);color:var(--chord-fg)}
+.bc.on small{color:var(--chord-fg)}
+.bc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.notice{background:var(--surface);border-radius:14px;padding:14px 16px;color:var(--fg2);font-size:14px}
+.notice b{color:var(--fg)}
+
+.box{background:var(--surface);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.box h3{margin:0;font-size:16px}
+.box p{margin:0}
+.box ul,.box ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.box .sm{font-size:13px;color:var(--fg2)}
+.cdl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+.cdl:first-of-type{border-top:0;padding-top:0}
+.cdl h5{margin:0 0 2px;font-family:var(--mono);font-size:18px}
+.cdl p{font-size:14px}
+@media (max-width:520px){.cdl{grid-template-columns:92px minmax(0,1fr)}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">華語與西洋 · 民謠吉他</div>
+    <h1>吉他譜選曲簿</h1>
+    <p class="sub">點一首歌,在頁面內看和弦表、跟著節拍練習,並讀這首歌的教學與相關技巧。不用跳到別的網站。</p>
+    <div class="seg" id="views" role="group" aria-label="切換檢視">
+      <button data-v="songs" aria-pressed="true">歌曲庫</button>
+      <button data-v="lessons" aria-pressed="false">技巧教學</button>
+    </div>
+  </header>
+</div>
+
+<div id="v-songs">
+  <div class="bar"><div class="bar-in">
+    <label class="search" for="q">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜尋歌名或歌手" autocomplete="off">
+    </label>
+    <div class="row-ctl">
+      <span class="lbl">排序</span>
+      <div class="seg" id="sort" role="group" aria-label="排序">
+        <button data-v="heat" aria-pressed="true">熱度</button>
+        <button data-v="year" aria-pressed="false">年份</button>
+        <button data-v="diff" aria-pressed="false">難度</button>
+        <button data-v="name" aria-pressed="false">歌名</button>
+      </div>
+      <span class="lbl">語言</span>
+      <div class="seg" id="lang" role="group" aria-label="語言">
+        <button data-v="all" aria-pressed="true">全部</button>
+        <button data-v="華" aria-pressed="false">華語</button>
+        <button data-v="西" aria-pressed="false">西洋</button>
+      </div>
+    </div>
+    <div class="row-ctl">
+      <span class="lbl">難度</span>
+      <div class="chips" id="diff" role="group" aria-label="難度篩選">
+        <button class="chip" data-v="1" aria-pressed="false">入門</button>
+        <button class="chip" data-v="2" aria-pressed="false">中級</button>
+        <button class="chip" data-v="3" aria-pressed="false">進階</button>
+      </div>
+      <span class="lbl">年代</span>
+      <div class="chips" id="dec" role="group" aria-label="年代篩選"></div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <main id="main"></main>
+    <footer>
+      <p>年份為首發年份。調性與 Capo 是依常見版本整理的參考值,實際以譜面為準。</p>
+      <p>標「含和弦」的歌有逐小節和弦表和練習模式,是憑記憶整理的,段落標「待核對」或未列的部分請以譜面為準。其餘歌曲的和弦進行我沒有可靠資料,所以只有調內和弦與教學內容。</p>
+      <p>練習模式沒有歌詞跟唱。伴奏是用和弦進行合成的吉他、貝斯和鼓,不是原曲錄音,也沒有旋律。每個和弦預設 1 小節,指法圖是常見的基本按法。</p>
+      <p>熱度是依這類曲目在彈唱圈的常見程度分成 1 到 5 級,不是 91譜 的瀏覽數。標「91譜 瀏覽數」的曲目是唯一取自站上的實際數字。</p>
+    </footer>
+  </div>
+</div>
+
+<div id="v-lessons" hidden>
+  <div class="wrap">
+    <div class="row-ctl" style="margin-bottom:14px">
+      <div class="chips" id="lcat" role="group" aria-label="技巧分類"></div>
+    </div>
+    <div class="lessons" id="lessons"></div>
+  </div>
+</div>
+
+<div class="play" id="play" role="dialog" aria-modal="true" aria-label="歌曲頁" hidden>
+  <div class="play-in">
+    <div class="ph">
+      <div>
+        <div class="eyebrow" id="p-sub"></div>
+        <h2 id="p-title"></h2>
+        <div class="metas" id="p-metas"></div>
+      </div>
+      <button class="btn" id="p-close" type="button">關閉</button>
+    </div>
+    <div class="tabbar"><div class="seg" id="p-tabs" role="tablist" aria-label="歌曲頁分頁">
+      <button data-t="practice" aria-pressed="true">練習</button>
+      <button data-t="chart" aria-pressed="false">和弦表</button>
+      <button data-t="learn" aria-pressed="false">教學</button>
+      <button data-t="skills" aria-pressed="false">技巧</button>
+    </div></div>
+
+    <section class="sect" id="t-practice">
+      <div class="lane" id="p-lane"><div class="lane-track" id="p-track"></div></div>
+      <div class="now"><div class="card" id="p-cur"></div><div class="card nx" id="p-next"></div></div>
+      <div class="strum" id="p-strum" aria-label="刷法"></div>
+      <div class="pnote" id="p-note"></div>
+      <div class="ctl">
+        <div class="ctl-r">
+          <button class="pplay" id="p-play" type="button">開始</button>
+          <button class="pghost" id="p-reset" type="button">回到開頭</button>
+          <label><input type="checkbox" id="p-m-metro" checked> 節拍聲</label>
+        </div>
+        <div class="ctl-r">
+          <label for="p-bpm">速度 <input type="range" id="p-bpm" min="40" max="180" value="80"><span class="bpmv" id="p-bpmv">80</span></label>
+          <div class="seg" id="p-speed" role="group" aria-label="速度倍率">
+            <button data-v="0.5" aria-pressed="false">0.5×</button>
+            <button data-v="0.75" aria-pressed="false">0.75×</button>
+            <button data-v="1" aria-pressed="true">1×</button>
+          </div>
+        </div>
+        <div class="ctl-r">
+          <label for="p-sec">練習段落 <select id="p-sec"></select></label>
+        </div>
+        <div class="ctl-r">
+          <label><input type="checkbox" id="p-m-gtr" checked> 伴奏吉他</label>
+          <label><input type="checkbox" id="p-m-bass" checked> 貝斯</label>
+          <label><input type="checkbox" id="p-m-drum" checked> 鼓</label>
+          <label for="p-vol">音量 <input type="range" id="p-vol" min="0" max="100" value="70"></label>
+        </div>
+        <div class="pnote" style="text-align:left">想自己彈,就關掉「伴奏吉他」,留下貝斯和鼓當節奏。</div>
+      </div>
+    </section>
+
+    <section class="sect" id="t-chart" hidden>
+      <div><div class="eyebrow" id="p-used-t">本曲用到的和弦</div><div class="used" id="p-used"></div></div>
+      <div><div class="eyebrow" id="p-chart-t">完整和弦表(點小節可跳轉到練習)</div><div id="p-chart"></div></div>
+      <div class="pnote" style="text-align:left">歌詞對位的完整譜因版權不放在這裡。需要歌詞版時可自行到 91譜 查看。</div>
+    </section>
+
+    <section class="sect" id="t-learn" hidden></section>
+    <section class="sect" id="t-skills" hidden></section>
+  </div>
+</div>
+
+<script>
+// [歌名, 歌手, 年份, 語言, 原調, Capo/彈奏調, 難度1-3, 熱度1-5, (91譜瀏覽數)]
+var S=[
+["晴天","周杰倫",2003,"華","G","Capo 0 · G",2,5],
+["七里香","周杰倫",2004,"華","A","Capo 2 · G",2,4],
+["稻香","周杰倫",2008,"華","C","Capo 0 · C",1,5],
+["告白氣球","周杰倫",2016,"華","D","Capo 2 · C",1,5],
+["安靜","周杰倫",2001,"華","C","Capo 0 · C",2,4],
+["簡單愛","周杰倫",2001,"華","G","Capo 0 · G",1,4],
+["倔強","五月天",2004,"華","A","Capo 2 · G",1,5],
+["知足","五月天",2004,"華","G","Capo 0 · G",1,5],
+["擁抱","五月天",2004,"華","C","Capo 0 · C",1,4],
+["突然好想你","五月天",2008,"華","D","Capo 2 · C",2,5],
+["溫柔","五月天",2000,"華","C","Capo 0 · C",1,4],
+["後來","劉若英",1999,"華","D","Capo 2 · C",1,5],
+["小幸運","田馥甄",2015,"華","G","Capo 0 · G",1,5],
+["你是我的眼","蕭煌奇",2008,"華","C","Capo 0 · C",1,4],
+["演員","薛之謙",2015,"華","C","Capo 0 · C",2,5],
+["紅玫瑰","陳奕迅",2007,"華","A","Capo 2 · G",2,5],
+["十年","陳奕迅",2003,"華","C","Capo 0 · C",1,5],
+["K歌之王","陳奕迅",1999,"華","G","Capo 0 · G",2,4],
+["體面","于文文",2016,"華","C","Capo 0 · C",1,4],
+["說散就散","袁婭維",2017,"華","C","Capo 0 · C",1,4],
+["起風了","買辣椒也用券",2017,"華","D","Capo 2 · C",2,5],
+["泡沫","G.E.M. 鄧紫棋",2012,"華","C","Capo 0 · C",2,4],
+["月亮代表我的心","鄧麗君",1977,"華","C","Capo 0 · C",1,4],
+["小城故事","鄧麗君",1979,"華","C","Capo 0 · C",1,3],
+["童話","光良",2005,"華","C","Capo 0 · C",1,5],
+["平凡之路","朴樹",2014,"華","C","Capo 0 · C",1,5],
+["成都","趙雷",2016,"華","C","Capo 0 · C",1,5],
+["南方姑娘","趙雷",2014,"華","G","Capo 0 · G",1,4],
+["董小姐","宋冬野",2013,"華","C","Capo 0 · C",1,4],
+["斑馬,斑馬","宋冬野",2013,"華","C","Capo 0 · C",1,4],
+["海闊天空","Beyond",1993,"華","D","Capo 2 · C",2,5],
+["光輝歲月","Beyond",1990,"華","A","Capo 2 · G",2,4],
+["喜歡你","Beyond",1989,"華","D","Capo 2 · C",2,4],
+["一無所有","崔健",1986,"華","Am","Capo 0 · Am",1,3],
+["老男孩","筷子兄弟",2010,"華","C","Capo 0 · C",1,4],
+["那些年","胡夏",2011,"華","C","Capo 0 · C",1,5],
+["小情歌","蘇打綠",2006,"華","A","Capo 2 · G",2,4],
+["愛如潮水","張信哲",1993,"華","C","Capo 0 · C",1,4],
+["可惜不是你","梁靜茹",2005,"華","C","Capo 0 · C",1,4],
+["勇氣","梁靜茹",2005,"華","C","Capo 0 · C",1,4],
+["暖暖","梁靜茹",2005,"華","C","Capo 0 · C",1,4],
+["寧夏","梁靜茹",2004,"華","C","Capo 0 · C",1,4],
+["分手快樂","梁靜茹",2005,"華","C","Capo 0 · C",1,4],
+["說謊","林宥嘉",2008,"華","C","Capo 0 · C",1,4],
+["我們不一樣","大壯",2016,"華","C","Capo 0 · C",1,5],
+["怎麼了","周興哲",2016,"華","C","Capo 0 · C",1,5],
+["李白","李榮浩",2013,"華","C","Capo 0 · C",1,4],
+["童年","羅大佑",1982,"華","G","Capo 0 · G",1,3],
+["外婆的澎湖灣","潘安邦",1979,"華","C","Capo 0 · C",1,3],
+["甲乙丙丁","李佳薇",2026,"華","C","Capo 0 · C",1,3,42899],
+["Wonderwall","Oasis",1995,"西","F#m","Capo 2 · Em",1,5],
+["Don't Look Back in Anger","Oasis",1995,"西","C","Capo 0 · C",1,4],
+["Hotel California","Eagles",1976,"西","Bm","Capo 0 · Bm",3,5],
+["Stand by Me","Ben E. King",1961,"西","A","Capo 0 · A",1,4],
+["Let It Be","The Beatles",1970,"西","C","Capo 0 · C",1,5],
+["Hey Jude","The Beatles",1968,"西","F","Capo 0 · F",1,5],
+["Yesterday","The Beatles",1965,"西","F","Capo 0 · F",2,4],
+["Blackbird","The Beatles",1968,"西","G","Capo 0 · G",3,4],
+["Here Comes the Sun","The Beatles",1969,"西","A","Capo 7 · D",2,4],
+["Imagine","John Lennon",1971,"西","C","Capo 0 · C",1,5],
+["Knockin' on Heaven's Door","Bob Dylan",1973,"西","G","Capo 0 · G",1,5],
+["Blowin' in the Wind","Bob Dylan",1963,"西","D","Capo 0 · D",1,3],
+["Take Me Home, Country Roads","John Denver",1971,"西","A","Capo 0 · A",1,5],
+["Sweet Home Alabama","Lynyrd Skynyrd",1974,"西","D","Capo 0 · D",1,4],
+["Tears in Heaven","Eric Clapton",1992,"西","A","Capo 0 · A",2,5],
+["Wonderful Tonight","Eric Clapton",1977,"西","G","Capo 0 · G",1,4],
+["Wish You Were Here","Pink Floyd",1975,"西","G","Capo 0 · G",2,5],
+["Stairway to Heaven","Led Zeppelin",1971,"西","Am","Capo 0 · Am",3,5],
+["The Sound of Silence","Simon & Garfunkel",1964,"西","Am","Capo 0 · Am",2,4],
+["Scarborough Fair","Simon & Garfunkel",1966,"西","Am","Capo 0 · Am",2,3],
+["House of the Rising Sun","The Animals",1964,"西","Am","Capo 0 · Am",2,4],
+["Can't Help Falling in Love","Elvis Presley",1961,"西","C","Capo 0 · C",1,5],
+["Brown Eyed Girl","Van Morrison",1967,"西","G","Capo 0 · G",1,4],
+["Three Little Birds","Bob Marley",1977,"西","A","Capo 0 · A",1,4],
+["No Woman, No Cry","Bob Marley",1974,"西","C","Capo 0 · C",1,4],
+["Redemption Song","Bob Marley",1980,"西","G","Capo 0 · G",1,3],
+["Dust in the Wind","Kansas",1977,"西","C","Capo 0 · C",3,4],
+["Heart of Gold","Neil Young",1972,"西","Em","Capo 0 · Em",1,3],
+["Smoke on the Water","Deep Purple",1972,"西","Gm","Capo 0 · Gm",2,5],
+["Sweet Child o' Mine","Guns N' Roses",1987,"西","D","Capo 0 · D",3,5],
+["Nothing Else Matters","Metallica",1991,"西","Em","Capo 0 · Em",2,5],
+["Creep","Radiohead",1992,"西","G","Capo 0 · G",1,5],
+["Zombie","The Cranberries",1994,"西","Em","Capo 0 · Em",1,4],
+["Good Riddance (Time of Your Life)","Green Day",1997,"西","G","Capo 0 · G",1,4],
+["Hallelujah","Leonard Cohen",1984,"西","C","Capo 0 · C",2,5],
+["Yellow","Coldplay",2000,"西","B","Capo 4 · G",1,5],
+["Fix You","Coldplay",2005,"西","Eb","Capo 3 · C",2,4],
+["Chasing Cars","Snow Patrol",2006,"西","A","Capo 0 · A",1,4],
+["Hey There Delilah","Plain White T's",2006,"西","D","Capo 0 · D",2,5],
+["I'm Yours","Jason Mraz",2008,"西","B","Capo 4 · G",1,5],
+["Love Story","Taylor Swift",2008,"西","D","Capo 0 · D",1,4],
+["Count on Me","Bruno Mars",2010,"西","C","Capo 0 · C",1,5],
+["A Thousand Years","Christina Perri",2011,"西","Bb","Capo 3 · G",1,5],
+["Someone Like You","Adele",2011,"西","A","Capo 0 · A",1,5],
+["Hello","Adele",2015,"西","Fm","Capo 1 · Em",2,4],
+["The A Team","Ed Sheeran",2011,"西","A","Capo 0 · A",2,4],
+["Ho Hey","The Lumineers",2012,"西","C","Capo 0 · C",1,4],
+["Let Her Go","Passenger",2012,"西","Em","Capo 0 · Em",1,5],
+["Riptide","Vance Joy",2013,"西","Am","Capo 0 · Am",1,5],
+["Thinking Out Loud","Ed Sheeran",2014,"西","D","Capo 0 · D",2,5],
+["Photograph","Ed Sheeran",2014,"西","E","Capo 0 · E",2,4],
+["Shape of You","Ed Sheeran",2017,"西","C#m","Capo 4 · Am",2,5],
+["Perfect","Ed Sheeran",2017,"西","Ab","Capo 1 · G",2,5],
+["Shallow","Lady Gaga & Bradley Cooper",2018,"西","G","Capo 0 · G",2,4]
+];
+
+// 和弦進行(不含歌詞)。sec: [段落, 和弦("|" 分小節組), 待核對?]。指型為 Capo 之後的彈奏調。
+var D={
+"Let It Be":{bpm:72,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"高",sec:[["主歌","C G Am F | C G F C"],["副歌","Am G F C | C G F C"]],note:"間奏沿用主歌和弦。"},
+"Hey Jude":{bpm:74,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"中",sec:[["主歌","F C C7 F | Bb F C7 F"],["尾奏","F Eb Bb F"]],note:"橋段和弦我沒有把握,未列。"},
+"Imagine":{bpm:76,ts:"4/4",strum:"↓ ↓↑ ↑↓↑ 或每拍分解",conf:"中",sec:[["主歌","C Cmaj7 F"]],note:"副歌和弦我沒有把握,未列。"},
+"Knockin' on Heaven's Door":{bpm:68,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"高",sec:[["全曲循環","G D Am7 | G D C"]],note:"主歌與副歌是同一組和弦,靠力度區分。"},
+"Stand by Me":{bpm:118,ts:"4/4",strum:"↓ ↓↑ ↓↑",conf:"高",sec:[["全曲循環","A F#m D E"]],note:"貝斯線是這首的特色,先用大拍刷即可。"},
+"Creep":{bpm:92,ts:"4/4",strum:"主歌悶音 ↓ ↓ ↓ ↓,副歌改全刷",conf:"高",sec:[["主歌與副歌","G B C Cm"]],note:"C 轉 Cm 是這首的色彩。"},
+"Hotel California":{bpm:74,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"中",sec:[["主歌","Bm F# A E | G D Em F#"],["副歌","G D F# Bm | G D Em F#"]],note:"前奏是同組和弦的分解,Solo 沿用。"},
+"Wonderwall":{bpm:87,ts:"4/4",strum:"↓ ↓↑ ↓↑ ↓↑(持續八分音符)",conf:"中",capo:"Capo 2",sec:[["主歌","Em7 G Dsus4 A7sus4"],["導歌","C D Em",1],["副歌","C D Em7 | G Dsus4 A7sus4",1]],note:"以上是 Capo 2 後的指型。導歌與副歌請對照譜面。"},
+"Hallelujah":{bpm:56,ts:"6/8",strum:"↓ ↓↑ ↓ ↓↑ 或分解",conf:"中",sec:[["主歌","C Am C Am | F G C G"],["副歌","F Am F C | G C",1]],note:"副歌結尾的和弦版本很多,請對照譜面。"},
+"Yellow":{bpm:87,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"中",capo:"Capo 4",sec:[["主歌與副歌","G D C"]],note:"這是簡化版,橋段等細節以譜面為準。"},
+"I'm Yours":{bpm:76,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"高",capo:"Capo 4",sec:[["主歌與副歌","G D Em C"]],note:"橋段和弦未列。"},
+"Someone Like You":{bpm:67,ts:"4/4",strum:"每拍 ↓ 或分解和弦",conf:"高",sec:[["主歌與副歌","A E F#m D"]],note:"副歌加重力度即可。"},
+"Riptide":{bpm:102,ts:"4/4",strum:"悶音 ↓ ↓↑ ↑↓↑",conf:"高",sec:[["主歌與副歌","Am G C"]],note:"只有三個和弦,重點是節奏的悶音感。"},
+"Perfect":{bpm:63,ts:"12/8(慢)",strum:"分解和弦,或 ↓ ↓↑ ↓↑ ↓↑",conf:"高",capo:"Capo 1",sec:[["主歌與副歌","G Em C D"]],note:"橋段和弦未列。"},
+"Shape of You":{bpm:96,ts:"4/4",strum:"悶音 ↓ ↓↑ ↑↓↑",conf:"高",capo:"Capo 4",sec:[["全曲循環","Am Dm F G"]]},
+"Thinking Out Loud":{bpm:79,ts:"12/8(搖擺)",strum:"↓ ↓↑ ↑↓↑",conf:"中",sec:[["主歌","D D/F# G A"]],note:"副歌和弦我沒有把握,未列。"},
+"Let Her Go":{ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"待核對",sec:[["主歌","Am C G D",1]],note:"這首我不確定,請務必對照譜面。"},
+"Can't Help Falling in Love":{ts:"慢速",strum:"↓ ↓↑ ↑↓↑ 或分解",conf:"待核對",sec:[["主歌","C Em Am F | C G C",1]],note:"這首我不確定,請務必對照譜面。"},
+"Take Me Home, Country Roads":{bpm:82,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"中",sec:[["副歌","A E F#m D | A E D A"]],note:"主歌和弦我沒有把握,未列。"},
+"Count on Me":{bpm:100,ts:"4/4",strum:"↓ ↓↑ ↑↓↑",conf:"中",sec:[["主歌","C Em F Am"]],note:"副歌和弦我沒有把握,未列。"}
+};
+
+// 指法:由低音 E 弦到高音 e 弦,-1 悶音,0 空弦
+var SH={"C":[-1,3,2,0,1,0],"G":[3,2,0,0,0,3],"Am":[-1,0,2,2,1,0],"F":[1,3,3,2,1,1],"D":[-1,-1,0,2,3,2],"Em":[0,2,2,0,0,0],
+"A":[-1,0,2,2,2,0],"E":[0,2,2,1,0,0],"Dm":[-1,-1,0,2,3,1],"Bm":[-1,2,4,4,3,2],"F#m":[2,4,4,2,2,2],"B7":[-1,2,1,2,0,2],
+"C7":[-1,3,2,3,1,0],"Cm":[-1,3,5,5,4,3],"Bb":[-1,1,3,3,3,1],"Eb":[-1,6,8,8,8,6],"Am7":[-1,0,2,0,1,0],"Cmaj7":[-1,3,2,0,0,0],
+"Em7":[0,2,2,0,3,0],"Dsus4":[-1,-1,0,2,3,3],"A7sus4":[-1,0,2,0,3,0],"D/F#":[2,0,0,2,3,2],"F#":[2,4,4,3,2,2],"B":[-1,2,4,4,4,2],
+"Gm":[3,5,5,3,3,3]};
+var BAR={"F":[1,0,5],"Bm":[2,1,5],"F#m":[2,0,5],"Cm":[3,1,5],"Bb":[1,1,5],"Eb":[6,1,5],"F#":[2,0,5],"B":[2,1,5],"Gm":[3,0,5]};
+
+// 每個和弦的指法說明
+var FING={
+"C":"食指按 2 弦 1 品、中指按 4 弦 2 品、無名指按 5 弦 3 品。6 弦不彈。",
+"G":"中指按 6 弦 3 品、食指按 5 弦 2 品、無名指按 1 弦 3 品。六條弦都彈。",
+"Am":"食指按 2 弦 1 品、中指按 4 弦 2 品、無名指按 3 弦 2 品。6 弦不彈。",
+"Em":"中指按 5 弦 2 品、無名指按 4 弦 2 品,其餘空弦。六條弦都彈。",
+"D":"食指按 3 弦 2 品、無名指按 2 弦 3 品、中指按 1 弦 2 品。只彈上面 4 條弦。",
+"A":"食指、中指、無名指依序按在 4、3、2 弦的 2 品(或食指一次橫按三條弦)。只彈 5 弦以下。",
+"E":"中指按 5 弦 2 品、無名指按 4 弦 2 品、食指按 3 弦 1 品。六條弦都彈。",
+"Dm":"食指按 1 弦 1 品、中指按 3 弦 2 品、無名指按 2 弦 3 品。只彈上面 4 條弦。",
+"F":"大橫按:食指橫按 1 品所有弦,中指 3 弦 2 品、無名指 5 弦 3 品、小指 4 弦 3 品。新手先彈小 F:食指橫按 1、2 弦 1 品,中指 3 弦 2 品,無名指 4 弦 3 品。",
+"Bm":"食指橫按 2 品(5 弦到 1 弦),中指 2 弦 3 品,無名指 4 弦 4 品,小指 3 弦 4 品。6 弦不彈。",
+"F#m":"食指橫按 2 品所有弦,無名指 5 弦 4 品,小指 4 弦 4 品。",
+"B7":"食指按 4 弦 1 品、中指按 5 弦 2 品、無名指按 3 弦 2 品、小指按 1 弦 2 品。6 弦不彈。",
+"C7":"同 C,再加小指按 3 弦 3 品。6 弦不彈。",
+"Cm":"3 品橫按(Am 指型整個移到 3 品)。也可以夾 Capo 3 品直接彈 Am 指型。",
+"Bb":"食指橫按 1 品,無名指同時壓 4、3、2 弦 3 品(小橫按)。6 弦不彈。",
+"Eb":"6 品 A 指型橫按。新手可夾 Capo 6 品、彈 A 指型替代。",
+"Am7":"同 Am,放開無名指,只按中指 4 弦 2 品與食指 2 弦 1 品。",
+"Cmaj7":"同 C,放開食指,只按無名指 5 弦 3 品與中指 4 弦 2 品。",
+"Em7":"最簡單的版本:只按中指 5 弦 2 品,其餘空弦。圖上是多加一指的版本。",
+"Dsus4":"中指按 3 弦 2 品、無名指按 2 弦 3 品、小指按 1 弦 3 品。只彈上面 4 條弦。",
+"A7sus4":"中指按 4 弦 2 品、無名指按 2 弦 3 品,5、3、1 弦空弦。6 弦不彈。",
+"D/F#":"D 指型,再用拇指繞到琴頸後方按 6 弦 2 品(或用中指按)。六條弦都彈,最低音是 F#。",
+"F#":"2 品 E 指型橫按。也可以夾 Capo 2 品、彈 E 指型替代。",
+"B":"2 品 A 指型橫按。也可以夾 Capo 2 品、彈 A 指型替代。",
+"Gm":"3 品 Em 指型橫按。也可以夾 Capo 3 品、彈 Em 指型替代。"
+};
+var KEYFAM={C:["C","Dm","Em","F","G","Am"],G:["G","Am","Bm","C","D","Em"],D:["D","Em","F#m","G","A","Bm"],A:["A","Bm","C#m","D","E","F#m"],
+E:["E","F#m","G#m","A","B","C#m"],F:["F","Gm","Am","Bb","C","Dm"],Am:["Am","C","Dm","Em","F","G"],Em:["Em","G","Am","Bm","C","D"],
+Bm:["Bm","D","Em","F#m","G","A"],Gm:["Gm","Bb","C","Dm","Eb","F"]};
+
+// 每首歌的個別提醒(只收我有把握的)
+var TIPS={
+"Let It Be":["C 與 Am 的食指和中指位置相同,只要移動無名指,換這兩個和弦最快。","F 出現時可以先用小 F,等橫按穩了再換大 F。"],
+"Hey Jude":["尾奏 F–Eb–Bb–F 會重複很多次,Eb、Bb 都是橫按,先用小橫按版本。","速度慢、節奏簡單,適合拿來練穩定的刷法。"],
+"Imagine":["C 換 Cmaj7 只要放開食指,是很好的練習,左手其餘手指不用動。"],
+"Knockin' on Heaven's Door":["只有 G、D、Am7、C 四個和弦,是入門首選。","Am7 與 C 只差一根無名指,可以固定食指和中指不動。"],
+"Stand by Me":["F#m 是橫按,可以先只彈上面 4 條弦。","這首的重點是節奏穩定,貝斯感的低音要在第一拍突出。"],
+"Creep":["B 和 Cm 都是橫按,這首是練習橫按的好教材。","主歌用悶音刷,副歌放開全刷,力度對比就是這首的味道。"],
+"Hotel California":["8 個和弦循環,每個 1 小節,先把 Bm 和 F# 兩個橫按練穩。","前奏用同一組和弦分解,練熟和弦後再加分解。"],
+"Wonderwall":["夾 Capo 2 品。四個指型 Em7、G、Dsus4、A7sus4 可以保持部分手指不動,練習時留意哪些指頭一直在原位。","這首是學掛留和弦的好入門。"],
+"Hallelujah":["6/8 拍,一小節分兩組三拍。拇指彈低音,其餘手指彈上面幾條弦。","節奏慢,每個和弦要讓聲音延續到下一個和弦前。"],
+"Yellow":["夾 Capo 4 品,只用 G、D、C 三個和弦,很適合練節奏。"],
+"I'm Yours":["夾 Capo 4 品,G、D、Em、C 是最常見的入門四和弦組合。","試試每小節刷滿四下,再換成 ↓ ↓↑ ↑↓↑。"],
+"Someone Like You":["F#m 是橫按。可以先用分解和弦彈,聲音清楚也比較容易發現按不乾淨的弦。"],
+"Riptide":["悶音(chuck)是這首的重點,右手掌側輕壓琴橋,重音落在反拍。","只有 Am、G、C 三個和弦。"],
+"Perfect":["夾 Capo 1 品,12/8 拍。拇指彈低音,食指、中指、無名指彈上面三條弦。"],
+"Shape of You":["夾 Capo 4 品,Am、Dm、F、G。F 要橫按,先用小 F。","用悶音刷法會更像原曲的律動。"],
+"Thinking Out Loud":["D/F# 要把拇指繞到 6 弦 2 品,是這首最特別的指法。","12/8 搖擺感:每拍分成三份,第一份最重。"],
+"Let Her Go":["這首的和弦我不確定,練習前請先對照譜面。"],
+"Can't Help Falling in Love":["這首的和弦我不確定,練習前請先對照譜面。"],
+"Take Me Home, Country Roads":["F#m 是橫按。可先只彈上面 4 條弦,再慢慢加上低音弦。"],
+"Count on Me":["F 可以先用小 F。C、Em、F、Am 四個和弦的換弦順序很適合練習。"]
+};
+
+// 技巧教學
+var LESSONS=[
+{id:"chart",cat:"基礎",title:"看懂和弦圖與指法",sum:"和弦圖是把琴頸直立起來看:直線是弦,橫線是品格,黑點是要按的位置。",
+ steps:["圖的左邊是 6 弦(最粗的弦),右邊是 1 弦(最細)。","× 表示這條弦不要彈,○ 表示彈空弦。","圖左側標的數字(例如 6fr)代表圖從第幾品開始。","指尖要立起來按,盡量貼近品絲(金屬條)旁邊,不要按在兩條品絲的中間。"],
+ check:["每條弦單獨撥一次,都沒有悶音或嗡嗡聲","手腕放鬆,拇指在琴頸後方中間位置"]},
+{id:"tune",cat:"基礎",title:"調音:EADGBE",sum:"標準調音由粗到細是 E、A、D、G、B、E。調準之後才練習,才不會把耳朵練歪。",
+ steps:["用調音器 App 或調音夾,逐條弦調到標準音。","沒有調音器時,可以用 5 品對空弦的方法:6 弦 5 品等於 5 弦空弦,5 弦 5 品等於 4 弦空弦,4 弦 5 品等於 3 弦空弦。","3 弦要用 4 品對 2 弦空弦,2 弦 5 品對 1 弦空弦。","每次練習前都檢查一次,夾 Capo 後也要微調。"],
+ check:["六條弦輪流彈空弦,都在調音器的綠色範圍","換新弦或換天氣後,過一天再檢查一次"]},
+{id:"slow",cat:"基礎",title:"慢速練習與節拍器",sum:"練得準比練得快重要。先把速度降到失誤不會出現,再一步步往上加。",
+ steps:["把速度降到 0.5×,只練當前這個段落,不要一次練整首。","同一速度連續 3 遍都沒有失誤,才升到下一級(0.75×,再到 1×)。","每次加速不要超過 5 BPM。","練習模式的「練習段落」可以只循環主歌或副歌。","偶爾錄音自己聽,比憑感覺更容易發現節奏忽快忽慢。"],
+ check:["能跟著節拍器連續彈 8 小節不卡","換和弦的時候右手沒有停"]},
+{id:"mistakes",cat:"基礎",title:"音不乾淨怎麼辦",sum:"按弦後有嗡嗡聲、悶悶的,通常是左手的位置或力道問題,可以逐條弦檢查。",
+ steps:["逐條弦撥一次,找出是哪一條弦有問題。","指尖碰到旁邊的弦:把手指立得更直,關節不要塌下去。","聲音悶悶的:指尖離品絲太遠,往品絲旁邊移。","聲音嗡嗡的:壓得不夠,或指腹碰到旁邊的弦。","右手只刷該刷的弦,例如 D 和弦只刷上面 4 條。"],
+ check:["每個和弦逐條弦檢查一次","練習時不要用力捏,用手臂的重量壓弦"]},
+{id:"change",cat:"左手",title:"換和弦的技巧",sum:"換和弦慢通常不是手指慢,而是沒有預先看到下一個和弦的位置。",
+ steps:["先找出兩個和弦的共同指(不用移動的手指),讓它留在原地當支點。","換和弦前的最後一拍,眼睛和手指先轉向下一個和弦。","先慢慢練:每次只換一次,停三拍,再換回來。","用節拍器 50 BPM 起跳,連續 8 次無誤才加快 5 BPM。","右手別停,即使左手還在換,右手空揮保持節奏。"],
+ check:["能在一小節內完成轉換","換的時候右手持續擺動"]},
+{id:"barre",cat:"左手",title:"大橫按(F、Bm 等和弦)",sum:"橫按是用食指同時壓住好幾條弦。大部分人需要幾週才練穩,先用簡化版也沒關係。",
+ steps:["用食指側邊(靠近拇指那一側的骨頭邊緣)壓弦,不是用指腹。","食指貼近品絲,不要放在兩品之間的中央。","拇指放在琴頸後面,大約和食指相對,用手臂把力量往前送,不是靠手指捏。","先從小 F 開始(只橫按 1、2 弦),再慢慢加到全橫按。","練 30 秒就休息 1 分鐘,不要練到手痛。"],
+ check:["逐條弦檢查有沒有嗡嗡聲","手腕往前伸直,手肘不要夾緊身體"]},
+{id:"strum-basic",cat:"右手",title:"基礎刷法:↓ ↓↑ ↑↓↑",sum:"右手像鐘擺一樣持續上下擺動,拍點上是下刷,反拍是上刷。這個刷法適合大多數流行歌。",
+ viz:{labels:["1","&","2","&","3","&","4","&"],arrows:["↓","","↓","↑","","↑","↓","↑"]},
+ steps:["先只彈一個和弦(例如 Em),右手持續上下擺動,只在需要的拍點碰弦。","口訣:1、2 &、(3)&、4 &。括號是「空揮」:手有動但不碰弦。","下刷用拇指或食指側面往下掃,上刷只掃細的 3 到 4 條弦。","從 60 BPM 開始,穩了再換和弦。"],
+ check:["右手的擺動從頭到尾沒有停","上刷聲音比下刷輕"]},
+{id:"mute",cat:"右手",title:"悶音刷法(掌悶與 chuck)",sum:"悶音讓聲音更短、更有律動感,是很多流行歌節奏的關鍵。",
+ steps:["掌悶:右手掌側(小指那一側)輕輕靠在琴橋旁邊的弦上,刷弦時聲音會變短、變悶。","chuck:刷弦的瞬間左手稍微放鬆壓力,讓弦發出短促的「嚓」聲,再恢復力道。","先從單一和弦練,再接上換和弦。","重音落在反拍時,律動感會更明顯。"],
+ check:["悶音的力道穩定,不是一下重一下輕","放開悶音時,聲音能自然延續"]},
+{id:"arpeggio",cat:"右手",title:"分解和弦(指彈入門)",sum:"分解和弦是把和弦的音一條一條彈出來,聲音比刷弦更細緻,也是練習右手控制的好方法。",
+ steps:["指法分配:拇指(p)負責 6、5、4 弦,食指(i)彈 3 弦,中指(m)彈 2 弦,無名指(a)彈 1 弦。","基本型:p–i–m–a–m–i,每個音彈一下,八分音符。","先用空弦練習,右手穩定了再按和弦。","每個和弦先彈低音(拇指),再依序往上。"],
+ check:["每個音的音量一致","右手手指彎曲,放鬆,不要用力"]},
+{id:"capo",cat:"進階",title:"Capo 夾法與轉調",sum:"Capo 能讓你用簡單的指型彈出較高的調,方便配合歌手的音域。",
+ steps:["夾在指定品格的品絲旁邊,力道平均,避免弦嗡嗡聲。","實際調 = 指型的調再升高 Capo 的品數。例:Capo 2 彈 G 指型,聽起來是 A 調。","頁面上的「Capo 2 · G」代表夾 Capo 2 品、按 G 指型。","夾上去之後重新微調一次音準。"],
+ check:["夾上 Capo 後六條弦都在標準音","換和弦時 Capo 不會鬆掉"]},
+{id:"sus",cat:"進階",title:"掛留和弦(sus2、sus4)",sum:"掛留和弦把三度音換成二度或四度音,聽起來懸而未決,常用來增加色彩。",
+ steps:["Dsus4 只要把 D 和弦的中指換成小指按 1 弦 3 品。","試試 D → Dsus4 → D 的來回,感受聲音的張力與解決。","A7sus4、Dsus4 這類和弦常出現在民謠與搖滾的抒情段落。","換和弦時,盡量讓不需要動的手指留在原位。"],
+ check:["三個和弦來回換,節奏不中斷","聽得出掛留之後解決到原和弦的感覺"]},
+{id:"slash",cat:"進階",title:"轉位與斜線和弦(D/F#)",sum:"斜線右邊的音是最低音。例如 D/F# 是 D 和弦,但最低音換成 F#。",
+ steps:["D/F# 先按 D 指型,再用拇指繞到 6 弦 2 品。","作用是讓低音線順著走,例如 G → D/F# → Em 的低音是 G → F# → E,下行很流暢。","右手要確定第一個彈的是最低音。","拇指繞不到時,可以用中指按 6 弦 2 品,其他手指調整。"],
+ check:["六條弦都聽得清楚","低音比其他音略突出"]},
+{id:"swing",cat:"節奏",title:"6/8 與 12/8 搖擺節奏",sum:"這類拍號的每一拍會分成三份,感覺像在搖擺,常見於慢板抒情歌。",
+ viz:{labels:["1","2","3","4","5","6"],arrows:["↓","","↑","↓","","↑"]},
+ steps:["6/8 一小節有 6 個八分音符,分成兩組三個,重音在第 1 和第 4 個。口數:1 2 3 4 5 6。","12/8 一小節分成四組三個,口數:1-la-li 2-la-li 3-la-li 4-la-li。","右手像三連音一樣擺動:大、小、小,大、小、小。","先拇指彈低音,其餘手指分解,也可以用刷法。"],
+ check:["能清楚數出每一組三個","每組第一個音略重"]},
+{id:"sing",cat:"進階",title:"彈唱:手和嘴分離",sum:"彈唱最難的是手和嘴同時進行。分段練習,先把手練成不用想。",
+ steps:["先把整首歌的和弦與節奏彈熟,到可以不看手也不出錯。","再開始哼旋律,手保持不變。","最後才加上歌詞。如果亂掉,把右手簡化成每拍一下。","有人聲時右手的力道要放輕,不要蓋過歌聲。"],
+ check:["哼唱時右手節奏沒有改變","換和弦時不會因為唱歌而遲疑"]}
+];
+var LCATS=["全部","基礎","左手","右手","節奏","進階"];
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var DL={1:"入門",2:"中級",3:"進階"};
+var st={sort:"heat",lang:"all",diff:null,dec:null,q:""};
+var main=$("main"),countEl=$("count");
+
+/* ---------- 歌曲庫 ---------- */
+function decade(y){return Math.floor(y/10)*10}
+function decLabel(d){return d<1980?"1970 年代以前":d+" 年代"}
+(function(){
+  var ds={};S.forEach(function(r){ds[decade(r[2])]=1});
+  var arr=Object.keys(ds).map(Number).sort(function(a,b){return b-a});
+  var box=$("dec");
+  arr.forEach(function(d){
+    var b=document.createElement("button");b.className="chip";b.dataset.v=d;b.setAttribute("aria-pressed","false");
+    b.textContent=d<1980?"70s 前":(String(d).slice(2)+"s");box.appendChild(b);
+  });
+})();
+function meter(n){var h="";for(var i=1;i<=5;i++)h+='<i class="'+(i<=n?"on":"")+'"></i>';return '<span class="meter" role="img" aria-label="熱度 '+n+' / 5">'+h+'</span>'}
+function row(r){
+  var views=r[8]?'<span class="tag">91譜 瀏覽數 '+r[8].toLocaleString("en-US")+'</span>':"";
+  return '<div class="song" tabindex="0" role="button" data-t="'+esc(r[0])+'">'+
+    '<div class="name"><b>'+esc(r[0])+views+(D[r[0]]?'<span class="has">含和弦</span>':'')+'</b><small>'+esc(r[1])+'</small></div>'+
+    '<div class="y num">'+r[2]+'</div>'+
+    '<div class="k key">'+esc(r[4])+'</div>'+
+    '<div class="c capo">'+esc(r[5])+'</div>'+
+    '<div class="pillc"><span class="pill d'+r[6]+'">'+DL[r[6]]+'</span></div>'+
+    '<div class="meta num"><span>'+r[2]+'</span><span class="key">'+esc(r[4])+'</span><span class="capo">'+esc(r[5])+'</span></div>'+
+    '<div class="meterc">'+meter(r[7])+'</div>'+
+    '<div class="chev" aria-hidden="true">›</div>'+
+    '</div>';
+}
+function cmp(a,b){
+  var k=st.sort;
+  if(k==="heat")return b[7]-a[7]||b[2]-a[2]||a[0].localeCompare(b[0],"zh-Hant");
+  if(k==="year")return b[2]-a[2]||b[7]-a[7];
+  if(k==="diff")return a[6]-b[6]||b[7]-a[7]||b[2]-a[2];
+  return a[0].localeCompare(b[0],"zh-Hant");
+}
+function groupKey(r){
+  if(st.sort==="heat")return String(r[7]);
+  if(st.sort==="year")return String(decade(r[2]));
+  if(st.sort==="diff")return String(r[6]);
+  return "all";
+}
+function groupTitle(k){
+  if(st.sort==="heat")return {5:"熱度 5 · 必練",4:"熱度 4 · 常見",3:"熱度 3 · 經典",2:"熱度 2",1:"熱度 1"}[k];
+  if(st.sort==="year")return decLabel(+k);
+  if(st.sort==="diff")return DL[k]+"曲目";
+  return "依歌名排序";
+}
+function render(){
+  var q=st.q.trim().toLowerCase();
+  var rows=S.filter(function(r){
+    if(st.lang!=="all"&&r[3]!==st.lang)return false;
+    if(st.diff&&r[6]!==+st.diff)return false;
+    if(st.dec&&decade(r[2])!==+st.dec)return false;
+    if(q&&(r[0]+" "+r[1]).toLowerCase().indexOf(q)<0)return false;
+    return true;
+  }).sort(cmp);
+  countEl.textContent="共 "+rows.length+" 首";
+  if(!rows.length){main.innerHTML='<div class="empty">沒有符合的歌曲,試試清除篩選或換個關鍵字。</div>';return}
+  var groups=[],map={};
+  rows.forEach(function(r){var k=groupKey(r);if(!map[k]){map[k]={k:k,items:[]};groups.push(map[k])}map[k].items.push(r)});
+  var html="";
+  groups.forEach(function(g){
+    html+='<section class="grp"><h2>'+groupTitle(g.k)+'<span>'+g.items.length+' 首</span></h2>'+
+      '<div class="cols"><div>歌曲</div><div>年份</div><div>原調</div><div>Capo · 彈奏</div><div>難度</div><div>熱度</div><div></div></div>'+
+      '<div class="list">'+g.items.map(row).join("")+'</div></section>';
+  });
+  main.innerHTML=html;
+}
+function bindSeg(id,key,toggle){
+  $(id).addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var v=b.dataset.v;
+    if(toggle&&st[key]===v){st[key]=null}else{st[key]=v}
+    Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",String(st[key]===x.dataset.v))});
+    render();
+  });
+}
+bindSeg("sort","sort",false);bindSeg("lang","lang",false);bindSeg("diff","diff",true);bindSeg("dec","dec",true);
+$("q").addEventListener("input",function(){st.q=this.value;render()});
+main.addEventListener("click",function(e){var s=e.target.closest(".song");if(s)openSong(s.dataset.t)});
+main.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("song")){e.preventDefault();openSong(e.target.dataset.t)}
+});
+
+/* ---------- 檢視切換 ---------- */
+$("views").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var v=b.dataset.v;
+  Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",String(x===b))});
+  $("v-songs").hidden=(v!=="songs");$("v-lessons").hidden=(v!=="lessons");
+  window.scrollTo(0,0);
+});
+
+/* ---------- 技巧庫 ---------- */
+function vizHtml(v){
+  var h='<div class="viz"><div class="vr">'+v.labels.map(function(l){return '<div class="vc">'+l+'</div>'}).join("")+'</div><div class="vr">'+
+    v.arrows.map(function(a){return '<div class="va'+(a?' h':'')+'">'+(a||"·")+'</div>'}).join("")+'</div></div>';
+  return h;
+}
+function chordsOf(d){
+  var out=[];
+  d.sec.forEach(function(s){s[1].split(" ").forEach(function(t){if(t&&t!=="|")out.push(t)})});
+  return out;
+}
+function songsFor(id){
+  var res=[];
+  Object.keys(D).forEach(function(t){
+    var d=D[t],cs=chordsOf(d),ok=false;
+    if(id==="barre")ok=cs.some(function(c){return BAR[c]});
+    else if(id==="capo")ok=!!d.capo;
+    else if(id==="sus")ok=cs.some(function(c){return /sus/.test(c)});
+    else if(id==="slash")ok=cs.some(function(c){return c.indexOf("/")>0});
+    else if(id==="swing")ok=/^(6\/8|12\/8)/.test(d.ts);
+    else if(id==="mute")ok=/悶音/.test(d.strum);
+    else if(id==="arpeggio")ok=/分解/.test(d.strum);
+    else if(id==="strum-basic")ok=/↓ ↓↑/.test(d.strum);
+    if(ok)res.push(t);
+  });
+  return res;
+}
+function lessonHtml(L,open){
+  var sg=songsFor(L.id);
+  return '<details class="lesson" id="les-'+L.id+'"'+(open?' open':'')+'><summary><span class="lt">'+esc(L.title)+'</span><span class="lc">'+L.cat+'</span></summary><div class="lb">'+
+    '<p>'+esc(L.sum)+'</p>'+(L.viz?vizHtml(L.viz):'')+
+    '<h4>步驟</h4><ol>'+L.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ol>'+
+    '<h4>檢查清單</h4><ul class="chk">'+L.check.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ul>'+
+    (sg.length?'<h4>用得到這個技巧的歌</h4><div class="relsongs">'+sg.map(function(t){return '<button type="button" class="chip" data-song="'+esc(t)+'">'+esc(t)+'</button>'}).join("")+'</div>':'')+
+    '</div></details>';
+}
+var lcat="全部";
+function renderLessons(){
+  $("lcat").innerHTML=LCATS.map(function(c){return '<button class="chip" data-c="'+c+'" aria-pressed="'+(c===lcat)+'">'+c+'</button>'}).join("");
+  $("lessons").innerHTML=LESSONS.filter(function(L){return lcat==="全部"||L.cat===lcat}).map(function(L){return lessonHtml(L,false)}).join("");
+}
+$("lcat").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;lcat=b.dataset.c;renderLessons()});
+$("lessons").addEventListener("click",function(e){var b=e.target.closest("[data-song]");if(b)openSong(b.dataset.song)});
+renderLessons();
+
+/* ---------- 指法圖 ---------- */
+function diagram(name){
+  var f=SH[name];
+  if(!f)return '<div class="nodiag">'+esc(name)+'</div>';
+  var pos=f.filter(function(v){return v>0}),mx=Math.max.apply(null,pos.concat([1])),mn=Math.min.apply(null,pos.concat([99]));
+  var base=mx>5?mn:1,x0=16,dx=12,y0=26,dy=16,w=x0*2+dx*5,h=y0+dy*5+8,i;
+  var s='<svg viewBox="0 0 '+w+' '+h+'" width="104" role="img" aria-label="'+esc(name)+' 和弦指法" fill="none" stroke="currentColor">';
+  for(i=0;i<6;i++)s+='<line x1="'+(x0+i*dx)+'" y1="'+y0+'" x2="'+(x0+i*dx)+'" y2="'+(y0+dy*5)+'" stroke-width="1" opacity=".5"/>';
+  for(i=0;i<=5;i++){var nut=(i===0&&base===1);s+='<line x1="'+x0+'" y1="'+(y0+i*dy)+'" x2="'+(x0+5*dx)+'" y2="'+(y0+i*dy)+'" stroke-width="'+(nut?3:1)+'" opacity="'+(nut?1:.5)+'"/>'}
+  if(base>1)s+='<text x="0" y="'+(y0+dy*.5+3)+'" font-size="9" fill="currentColor" stroke="none">'+base+'fr</text>';
+  var b=BAR[name];
+  if(b&&b[0]>=base){var yy=y0+(b[0]-base+.5)*dy;s+='<line x1="'+(x0+b[1]*dx)+'" y1="'+yy+'" x2="'+(x0+b[2]*dx)+'" y2="'+yy+'" stroke-width="9" stroke-linecap="round"/>'}
+  for(i=0;i<6;i++){
+    var v=f[i],cx=x0+i*dx;
+    if(v>0)s+='<circle cx="'+cx+'" cy="'+(y0+(v-base+.5)*dy)+'" r="5" fill="currentColor" stroke="none"/>';
+    else if(v===0)s+='<circle cx="'+cx+'" cy="'+(y0-9)+'" r="3.5" stroke-width="1.2"/>';
+    else s+='<text x="'+cx+'" y="'+(y0-6)+'" font-size="11" text-anchor="middle" fill="currentColor" stroke="none">×</text>';
+  }
+  return s+'</svg>';
+}
+
+/* ---------- 歌曲頁:教學內容 ---------- */
+function playKey(r){var m=r[5].match(/·\s*(\S+)$/);return m?m[1]:r[4]}
+function capoN(r){var m=r[5].match(/^Capo (\d+)/);return m?+m[1]:0}
+function learnHtml(r,d){
+  var key=playKey(r),cn=capoN(r),h="";
+  var pts=[];
+  pts.push(cn>0?'夾 Capo <b>'+cn+'</b> 品,按 <b>'+esc(key)+'</b> 指型,實際聽起來是 <b>'+esc(r[4])+'</b> 調。':'不需要夾 Capo,直接按 <b>'+esc(key)+'</b> 指型(原調 '+esc(r[4])+')。');
+  pts.push({1:"入門:和弦以基本開放和弦為主,適合剛學會 3、4 個和弦的人。",2:"中級:需要換得更快,或含有橫按、掛留、搖擺節奏等進階元素。",3:"進階:需要穩定的右手分解或指彈技巧,或和弦與節奏較複雜。"}[r[6]]);
+  if(d)pts.push('節奏:拍號 '+esc(d.ts)+(d.bpm?',速度約 '+d.bpm+' BPM':'')+',刷法 '+esc(d.strum)+'。');
+  (TIPS[r[0]]||[]).forEach(function(t){pts.push(esc(t))});
+  h+='<div class="box"><h3>這首歌的重點</h3><ul>'+pts.map(function(p){return '<li>'+p+'</li>'}).join("")+'</ul></div>';
+
+  var steps;
+  if(d){
+    steps=["先到「和弦表」把每個和弦的指法按一次,確認每條弦都乾淨。",
+      "到「練習」,速度調到 0.5×,關掉伴奏吉他,只留貝斯和鼓,用悶音空刷練和弦轉換。",
+      "加上這首歌的刷法:"+d.strum+",每個和弦刷滿 1 小節。",
+      "速度加到 0.75×,再到 1×"+(d.bpm?"(約 "+d.bpm+" BPM)":"")+",每個速度連續 3 遍零失誤才升級。",
+      "開啟伴奏吉他跟著對拍,最後再加上哼唱或唱歌。"];
+  }else{
+    steps=["先用「和弦表」分頁的調內和弦,熟悉這個調常用的和弦與換和弦。",
+      "選一個你熟的刷法,例如 ↓ ↓↑ ↑↓↑,在這個調的和弦之間來回換。",
+      "這首歌的逐小節和弦進行我沒有可靠資料,所以沒有練習模式。補上之後這裡會出現完整的跟彈步驟。"];
+  }
+  h+='<div class="box"><h3>建議的練習順序</h3><ol>'+steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ol></div>';
+
+  if(d){
+    var seen={},list=[];
+    chordsOf(d).forEach(function(c){if(!seen[c]){seen[c]=1;list.push(c)}});
+    h+='<div class="box"><h3>和弦逐個教學</h3>'+list.map(function(c){
+      var note=BAR[c]?'<span class="flag">橫按</span>':'';
+      return '<div class="cdl"><div>'+diagram(c)+'</div><div><h5>'+esc(c)+note+'</h5><p>'+esc(FING[c]||"請參考指法圖。")+'</p></div></div>';
+    }).join("")+'</div>';
+  }
+  return h;
+}
+function relLessonIds(r,d){
+  var ids=["chart","tune","slow","mistakes","change"];
+  if(d){
+    var cs=chordsOf(d);
+    if(cs.some(function(c){return BAR[c]}))ids.push("barre");
+    if(/↓ ↓↑/.test(d.strum))ids.push("strum-basic");
+    if(/悶音/.test(d.strum))ids.push("mute");
+    if(/分解/.test(d.strum))ids.push("arpeggio");
+    if(d.capo)ids.push("capo");
+    if(cs.some(function(c){return /sus/.test(c)}))ids.push("sus");
+    if(cs.some(function(c){return c.indexOf("/")>0}))ids.push("slash");
+    if(/^(6\/8|12\/8)/.test(d.ts))ids.push("swing");
+    ids.push("sing");
+  }else{
+    ids.push("strum-basic");
+    if(capoN(r)>0)ids.push("capo");
+    if(r[6]>=2)ids.push("barre","mute");
+    if(r[6]>=3)ids.push("arpeggio","slash");
+    ids.push("sing");
+  }
+  return ids;
+}
+function skillsHtml(r,d){
+  var ids=relLessonIds(r,d);
+  return '<div class="notice">和這首歌最相關的技巧。展開看步驟與檢查清單。</div><div class="lessons" style="padding-bottom:24px">'+
+    ids.map(function(id){var L=LESSONS.filter(function(x){return x.id===id})[0];return L?lessonHtml(L,false):""}).join("")+'</div>';
+}
+
+/* ---------- 歌曲頁:和弦表 ---------- */
+function buildChart(){
+  var h="",g=0,used={},order=[];
+  P.d.sec.forEach(function(s,i){
+    var cells="";
+    s[1].split(" ").forEach(function(t){
+      if(!t||t==="|")return;
+      cells+='<button type="button" class="bc" data-g="'+g+'" data-si="'+i+'"><small>第 '+(g+1)+' 小節</small><b>'+esc(t)+'</b></button>';
+      if(!used[t]){used[t]=1;order.push(t)}
+      g++;
+    });
+    h+='<div class="chsec"><h4>'+esc(s[0])+(s[2]?'<span class="flag">待核對</span>':'')+'</h4><div class="bars">'+cells+'</div></div>';
+  });
+  $("p-chart").innerHTML=h;
+  $("p-used-t").textContent="本曲用到的和弦";
+  $("p-chart-t").textContent="完整和弦表(點小節可跳轉到練習)";
+  $("p-used").innerHTML=order.map(function(c){return '<div class="u"><h5>'+esc(c)+'</h5>'+diagram(c)+'</div>'}).join("");
+}
+function buildChartNoData(r){
+  var fam=KEYFAM[playKey(r)]||[];
+  $("p-used-t").textContent="這個調常用的和弦(調內和弦)";
+  $("p-chart-t").textContent="逐小節和弦表";
+  $("p-used").innerHTML=fam.map(function(c){return '<div class="u"><h5>'+esc(c)+'</h5>'+diagram(c)+'</div>'}).join("")||'<div class="notice">這個調的資料我還沒有整理。</div>';
+  $("p-chart").innerHTML='<div class="notice"><b>這首歌的逐小節和弦進行我沒有可靠資料,先不填,避免給你錯的和弦。</b><br>上面是這首歌的彈奏調 '+esc(playKey(r))+' 的調內和弦。流行歌多半只用到其中幾個,可以先用它們熟悉換和弦。</div>';
+}
+
+/* ---------- 練習引擎 ---------- */
+var P={r:null,d:null,seq:[],bar:-1,slot:0,sBar:-1,sSlot:0,playing:false,bpm:80,speed:1,mix:{metro:true,gtr:true,bass:true,drum:true},ctx:null,tmr:null,raf:0,next:0,ev:[],g:[],bpb:4,sp:2,sec:"all",shown:-9};
+function pgrid(d){
+  var ts=d.ts||"",st=d.strum||"";
+  if(ts.indexOf("12/8")===0)return {g:["D","","U","D","","U","D","","U","D","","U"],bpb:4};
+  if(ts.indexOf("6/8")===0)return {g:["D","","U","D","","U"],bpb:2};
+  if(st.indexOf("每拍")>=0||st.indexOf("↓ ↓ ↓ ↓")>=0)return {g:["D","","D","","D","","D",""],bpb:4};
+  if(st.replace("悶音 ","").indexOf("↓ ↓↑ ↓↑")===0)return {g:["D","","D","U","D","U","",""],bpb:4};
+  return {g:["D","","D","U","","U","D","U"],bpb:4};
+}
+function buildSeq(){
+  var out=[],g=0;
+  P.d.sec.forEach(function(s,i){
+    s[1].split(" ").forEach(function(t){
+      if(!t||t==="|")return;
+      if(P.sec==="all"||String(i)===P.sec)out.push({c:t,s:s[0],si:i,gi:g,flag:!!s[2]});
+      g++;
+    });
+  });
+  return out;
+}
+function jumpTo(gi){
+  var idx=-1;
+  P.seq.forEach(function(s,k){if(s.gi===gi)idx=k});
+  if(idx<0)return;
+  P.bar=idx;P.slot=0;P.shown=-9;
+  if(P.playing){P.sBar=idx;P.sSlot=0;P.ev=[];P.next=clock()+.05}
+  paint(true);
+}
+function setSeq(){
+  P.seq=buildSeq();P.bar=-1;P.slot=0;P.shown=-9;
+  $("p-track").innerHTML=P.seq.map(function(s,i){return '<div class="blk" data-i="'+i+'"><span>'+esc(s.c)+'</span><span class="fill"></span></div>'}).join("");
+  $("p-strum").innerHTML=P.g.map(function(a,i){
+    var beat=(i%P.sp===0);
+    return '<div class="sl'+(beat?' beat':'')+(a?' hit':'')+'">'+(a==="D"?"↓":a==="U"?"↑":"·")+'</div>';
+  }).join("");
+  paint(true);
+}
+function cardHtml(label,s){
+  return '<small>'+label+'</small><h3>'+esc(s.c)+'</h3>'+diagram(s.c)+'<small>'+esc(s.s)+(s.flag?'(待核對)':'')+'</small>';
+}
+function paint(force){
+  var n=P.seq.length;if(!n)return;
+  var i=P.bar,blks=$("p-track").children,k;
+  for(k=0;k<blks.length;k++){
+    var on=(k===i);
+    blks[k].classList.toggle("on",on);
+    blks[k].lastChild.style.width=on?(((P.slot+1)/P.g.length)*100)+"%":"0";
+  }
+  $("p-track").style.transform="translateX("+(-(i*84+38))+"px)";
+  var sl=$("p-strum").children;
+  for(k=0;k<sl.length;k++)sl[k].classList.toggle("act",P.playing&&k===P.slot);
+  if(force||P.shown!==P.bar){
+    P.shown=P.bar;
+    var cs=$("p-chart").querySelectorAll(".bc"),cgi=P.bar>=0?P.seq[P.bar].gi:-1;
+    for(k=0;k<cs.length;k++)cs[k].classList.toggle("on",+cs[k].dataset.g===cgi);
+    if(P.bar<0){
+      $("p-cur").innerHTML='<small>預備</small><div class="big" id="p-cnt">'+(Math.floor(P.slot/P.sp)+1)+'</div><small>跟著節拍準備開始</small>';
+    }else{
+      $("p-cur").innerHTML=cardHtml("現在",P.seq[P.bar]);
+    }
+    $("p-next").innerHTML=cardHtml("下一個",P.seq[(P.bar<0?0:P.bar+1)%n]);
+  }else if(P.bar<0&&$("p-cnt")){$("p-cnt").textContent=Math.floor(P.slot/P.sp)+1}
+}
+
+/* ---- 合成伴奏(Web Audio):吉他刷法、貝斯、鼓,節拍聲 ---- */
+var A={master:null,noise:null};
+var OPEN=[40,45,50,55,59,64];
+function mtof(m){return 440*Math.pow(2,(m-69)/12)}
+function ensureAudio(){
+  if(!P.ctx){try{P.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){P.ctx=null;return}}
+  if(!A.master){
+    A.master=P.ctx.createGain();A.master.gain.value=+$("p-vol").value/100;
+    var comp=P.ctx.createDynamicsCompressor();A.master.connect(comp);comp.connect(P.ctx.destination);
+    var n=P.ctx.sampleRate,b=P.ctx.createBuffer(1,n,n),d=b.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+    A.noise=b;
+  }
+  if(P.ctx.state==="suspended")P.ctx.resume();
+}
+function chordNotes(name){
+  var f=SH[name];if(!f)return [];
+  var cap=(P.d&&P.d.capo)?+P.d.capo.replace(/\D/g,""):0,out=[];
+  f.forEach(function(v,i){if(v>=0)out.push(OPEN[i]+v+cap)});
+  return out;
+}
+function pluck(t,midi,vel){
+  var c=P.ctx,o1=c.createOscillator(),o2=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),sg=c.createGain();
+  o1.type="triangle";o2.type="sawtooth";
+  o1.frequency.value=mtof(midi);o2.frequency.value=mtof(midi)*1.003;
+  f.type="lowpass";f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(700,t+.35);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vel,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+  sg.gain.value=.25;
+  o1.connect(g);o2.connect(sg);sg.connect(g);g.connect(f);f.connect(A.master);
+  o1.start(t);o2.start(t);o1.stop(t+1.2);o2.stop(t+1.2);
+}
+function strum(t,name,dir,amp){
+  var ns=chordNotes(name);if(!ns.length)return;
+  if(dir==="U")ns=ns.slice(-4).reverse();
+  ns.forEach(function(m,k){pluck(t+k*(dir==="U"?.007:.011),m,.11*amp*(dir==="U"?.7:1))});
+}
+function bass(t,name,dur,amp){
+  var ns=chordNotes(name);if(!ns.length)return;
+  var m=ns[0]-12;while(m<28)m+=12;
+  var d=Math.max(.25,dur),o=P.ctx.createOscillator(),f=P.ctx.createBiquadFilter(),g=P.ctx.createGain();
+  o.type="triangle";o.frequency.value=mtof(m);f.type="lowpass";f.frequency.value=500;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35*amp,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(f);f.connect(g);g.connect(A.master);o.start(t);o.stop(t+d+.05);
+}
+function noiseHit(t,dur,hp,amp){
+  var s=P.ctx.createBufferSource(),f=P.ctx.createBiquadFilter(),g=P.ctx.createGain();
+  s.buffer=A.noise;f.type="highpass";f.frequency.value=hp;
+  g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  s.connect(f);f.connect(g);g.connect(A.master);s.start(t,Math.random()*.5);s.stop(t+dur+.02);
+}
+function kick(t){
+  var o=P.ctx.createOscillator(),g=P.ctx.createGain();
+  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+  g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);
+  o.connect(g);g.connect(A.master);o.start(t);o.stop(t+.3);
+}
+function snare(t){
+  noiseHit(t,.16,1200,.3);
+  var o=P.ctx.createOscillator(),g=P.ctx.createGain();
+  o.type="triangle";o.frequency.value=190;
+  g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);
+  o.connect(g);g.connect(A.master);o.start(t);o.stop(t+.12);
+}
+function hat(t,acc){noiseHit(t,.04,7000,acc?.1:.05)}
+function drums(t,slot,len){
+  var k,s2;
+  if(len===8){k=(slot===0||slot===4);s2=(slot===2||slot===6)}
+  else if(len===6){k=(slot===0);s2=(slot===3)}
+  else{k=(slot===0||slot===6);s2=(slot===3||slot===9)}
+  if(k)kick(t);
+  if(s2)snare(t);
+  hat(t,slot%P.sp===0);
+}
+function backing(t,bar,slot){
+  if(!P.ctx||!A.master)return;
+  var s=P.seq[bar],len=P.g.length,amp=/副歌|尾奏/.test(s.s)?1:.8,hit=P.g[slot],half=len/2;
+  if(P.mix.gtr&&hit)strum(t,s.c,hit,amp);
+  if(P.mix.bass&&(slot===0||slot===half))bass(t,s.c,60/(P.bpm*P.speed)/P.sp*half*.9,amp);
+  if(P.mix.drum)drums(t,slot,len);
+}
+function clock(){return P.ctx?P.ctx.currentTime:performance.now()/1000}
+function clickAt(t,acc,force){
+  if(!P.ctx||!A.master||(!P.mix.metro&&!force))return;
+  var o=P.ctx.createOscillator(),g=P.ctx.createGain();
+  o.frequency.value=acc?1500:1000;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(acc?.35:.2,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);
+  o.connect(g);g.connect(A.master);o.start(t);o.stop(t+.08);
+}
+function tick(){
+  var lim=clock()+.15;
+  while(P.next<lim){
+    var beat=(P.sSlot%P.sp===0);
+    if(P.sBar<0){if(beat)clickAt(P.next,P.sSlot===0,true)}
+    else{if(beat)clickAt(P.next,P.sSlot===0,false);backing(P.next,P.sBar,P.sSlot)}
+    P.ev.push({t:P.next,bar:P.sBar,slot:P.sSlot});
+    P.next+=60/(P.bpm*P.speed)/P.sp;
+    P.sSlot++;
+    if(P.sSlot>=P.g.length){P.sSlot=0;P.sBar++;if(P.sBar>=P.seq.length)P.sBar=0}
+  }
+}
+function frame(){
+  if(!P.playing)return;
+  var t=clock();
+  while(P.ev.length&&P.ev[0].t<=t){var e=P.ev.shift();P.bar=e.bar;P.slot=e.slot;paint()}
+  P.raf=requestAnimationFrame(frame);
+}
+function stopPlay(){
+  clearInterval(P.tmr);cancelAnimationFrame(P.raf);P.playing=false;P.ev=[];
+  $("p-play").textContent=(P.bar<0&&P.slot===0)?"開始":"繼續";
+  paint(true);
+}
+function startPlay(){
+  ensureAudio();
+  P.sBar=P.bar<0?-1:P.bar;P.sSlot=0;P.ev=[];P.next=clock()+.1;P.playing=true;
+  $("p-play").textContent="暫停";
+  P.tmr=setInterval(tick,25);P.raf=requestAnimationFrame(frame);
+}
+function resetPlay(){
+  if(P.playing)stopPlay();
+  P.bar=-1;P.slot=0;P.shown=-9;$("p-play").textContent="開始";paint(true);
+}
+
+/* ---------- 歌曲頁:開啟、分頁 ---------- */
+function setTab(t){
+  if(t!=="practice"&&P.playing)stopPlay();
+  Array.prototype.forEach.call($("p-tabs").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.t===t))});
+  ["practice","chart","learn","skills"].forEach(function(x){$("t-"+x).hidden=(x!==t)});
+  $("play").scrollTop=0;
+}
+function openSong(title){
+  var r=S.filter(function(x){return x[0]===title})[0];
+  if(!r)return;
+  if(P.playing)stopPlay();
+  var d=D[title]||null;
+  P.r=r;P.d=d;
+  $("p-title").textContent=title;
+  $("p-sub").textContent=r[1]+" · "+r[2];
+  $("p-metas").innerHTML='<span>原調 <b>'+esc(r[4])+'</b></span><span>彈奏 <b>'+esc(r[5])+'</b></span><span class="pill d'+r[6]+'">'+DL[r[6]]+'</span>'+meter(r[7])+(r[8]?'<span class="tag">91譜 瀏覽數 '+r[8].toLocaleString("en-US")+'</span>':'');
+  var practiceBtn=$("p-tabs").children[0];
+  practiceBtn.hidden=!d;
+  if(d){
+    P.bpm=d.bpm||80;P.speed=1;P.sec="all";
+    P.mix={metro:$("p-m-metro").checked,gtr:$("p-m-gtr").checked,bass:$("p-m-bass").checked,drum:$("p-m-drum").checked};
+    var g=pgrid(d);P.g=g.g;P.bpb=g.bpb;P.sp=g.g.length/g.bpb;
+    $("p-bpm").value=P.bpm;$("p-bpmv").textContent=P.bpm;
+    Array.prototype.forEach.call($("p-speed").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.v==="1"))});
+    var opts='<option value="all">全曲循環</option>';
+    d.sec.forEach(function(s,i){opts+='<option value="'+i+'">'+esc(s[0])+'</option>'});
+    $("p-sec").innerHTML=opts;
+    $("p-note").textContent="每個和弦預設 1 小節。"+(d.conf==="待核對"?"這首的和弦我不確定,請對照譜面。":"和弦與刷法是示範,以譜面為準。")+(d.note?" "+d.note:"");
+    $("p-play").textContent="開始";
+    buildChart();
+    setSeq();
+  }else{
+    P.seq=[];
+    buildChartNoData(r);
+  }
+  $("t-learn").innerHTML=learnHtml(r,d);
+  $("t-skills").innerHTML=skillsHtml(r,d);
+  setTab(d?"practice":"learn");
+  $("play").hidden=false;document.body.style.overflow="hidden";
+  $("play").scrollTop=0;
+}
+function closeSong(){
+  if(P.playing)stopPlay();
+  $("play").hidden=true;document.body.style.overflow="";
+}
+$("p-tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&!b.hidden)setTab(b.dataset.t)});
+$("p-close").addEventListener("click",closeSong);
+$("p-play").addEventListener("click",function(){P.playing?stopPlay():startPlay()});
+$("p-reset").addEventListener("click",resetPlay);
+[["p-m-metro","metro"],["p-m-gtr","gtr"],["p-m-bass","bass"],["p-m-drum","drum"]].forEach(function(a){
+  $(a[0]).addEventListener("change",function(){P.mix[a[1]]=this.checked});
+});
+$("p-vol").addEventListener("input",function(){if(A.master)A.master.gain.value=this.value/100});
+$("p-bpm").addEventListener("input",function(){P.bpm=+this.value;$("p-bpmv").textContent=this.value});
+$("p-speed").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  P.speed=+b.dataset.v;
+  Array.prototype.forEach.call(this.children,function(x){x.setAttribute("aria-pressed",String(x===b))});
+});
+$("p-sec").addEventListener("change",function(){P.sec=this.value;if(P.playing)stopPlay();setSeq();$("p-play").textContent="開始"});
+$("p-chart").addEventListener("click",function(e){
+  var b=e.target.closest(".bc");if(!b||!P.d)return;
+  var gi=+b.dataset.g,si=b.dataset.si,was=P.playing;
+  if(P.sec!=="all"&&P.sec!==si){if(was)stopPlay();P.sec="all";$("p-sec").value="all";setSeq()}
+  setTab("practice");
+  jumpTo(gi);
+  if(was&&!P.playing)startPlay();
+});
+$("t-skills").addEventListener("click",function(e){var b=e.target.closest("[data-song]");if(b)openSong(b.dataset.song)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("play").hidden)closeSong()});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&P.playing)stopPlay()});
+
+render();
+</script>
+
+</body></html>

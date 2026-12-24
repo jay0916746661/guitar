@@ -1,0 +1,6 @@
+export { createTrioScene } from './lib/stage/scene'
+export { DrumAudio } from './lib/audio/drums'
+export { PitchedAudio } from './lib/audio/pitched'
+export { startTrioPlayback } from './lib/audio/transport'
+export { jukeboxTracks } from './lib/presets'
+export { pads } from './lib/trio/drums'

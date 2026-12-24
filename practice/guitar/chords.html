@@ -1,0 +1,279 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>和弦進行地圖</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: 地鐵路線圖。左側一條路線貫穿 5 個站(關卡),每站下面掛進行卡片。上方固定控制列:調、速度、停止。 */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --ink:#14201d; --mute:#5d6b67; --line:#cfd8d4;
+  --route:#1f7a63; --route-soft:#dff0ea; --warn:#b4530a; --warn-soft:#fbeadb; --done:#1f7a63;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace; --sans:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1715; --surface:#17211e; --ink:#e6efec; --mute:#98a8a2; --line:#2c3a36;
+  --route:#4cc4a2; --route-soft:#1b332c; --warn:#f0a35e; --warn-soft:#3a2a1a; --done:#4cc4a2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1715; --surface:#17211e; --ink:#e6efec; --mute:#98a8a2; --line:#2c3a36;
+  --route:#4cc4a2; --route-soft:#1b332c; --warn:#f0a35e; --warn-soft:#3a2a1a; --done:#4cc4a2; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:860px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--route);outline-offset:2px}
+header{padding-top:28px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 8px;letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.bar{flex:1 1 220px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--route);width:0;transition:width .3s}
+.prog b{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+.ctrl{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  margin:14px 0 0;padding:10px 0;display:flex;gap:12px 18px;flex-wrap:wrap;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.ctrl .lab{font-size:12px;color:var(--mute);letter-spacing:.08em}
+.keys{display:flex;gap:6px}
+.keys button{min-width:44px;padding:6px 10px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-family:var(--mono);font-weight:600}
+.keys button[aria-pressed=true]{background:var(--route);border-color:var(--route);color:#fff}
+:root[data-theme="dark"] .keys button[aria-pressed=true]{color:#06231b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .keys button[aria-pressed=true]{color:#06231b}}
+.bpm{display:flex;align-items:center;gap:8px}
+.bpm input{width:120px;accent-color:var(--route)}
+.bpm b{font-family:var(--mono);min-width:3ch;font-variant-numeric:tabular-nums}
+.stop{margin-left:auto;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+/* 路線 */
+.route{position:relative;margin-top:26px;padding-left:40px}
+.route::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:4px;background:var(--route);border-radius:2px;opacity:.35}
+.stage{position:relative;margin-bottom:34px}
+.stage>.dot{position:absolute;left:-36px;top:2px;width:26px;height:26px;border-radius:50%;background:var(--bg);border:4px solid var(--route);}
+.stage.full>.dot{background:var(--route)}
+.stage h2{font-size:20px;margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.stage h2 small{font-family:var(--mono);font-size:13px;color:var(--route);font-weight:600}
+.goal{margin:2px 0 12px;color:var(--mute);font-size:14px}
+.cards{display:grid;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card.on{border-color:var(--route);box-shadow:0 0 0 2px var(--route-soft)}
+.card.pick{animation:pk 1.6s ease-out 1}
+@keyframes pk{0%{box-shadow:0 0 0 6px var(--route)}100%{box-shadow:0 0 0 2px var(--route-soft)}}
+@media (prefers-reduced-motion:reduce){.card.pick{animation:none}.bar i{transition:none}}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.card h3{font-size:16px;margin:0}
+.rn{font-family:var(--mono);font-size:13px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.dots{display:flex;gap:4px}
+.dots span{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+.dots span.d{background:var(--done);border-color:var(--done);color:#fff}
+:root[data-theme="dark"] .dots span.d{color:#06231b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dots span.d{color:#06231b}}
+.chords{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ch{font-family:var(--mono);font-weight:600;font-size:17px;padding:6px 12px;border-radius:8px;background:var(--route-soft);border:1px solid transparent;position:relative}
+.ch.bar2{background:var(--warn-soft);color:var(--warn)}
+.ch.bar2::after{content:"橫按";font-family:var(--sans);font-size:10px;font-weight:500;margin-left:6px}
+.ch.now{outline:3px solid var(--route);background:var(--route);color:#fff}
+:root[data-theme="dark"] .ch.now{color:#06231b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ch.now{color:#06231b}}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.acts .play[aria-pressed=true]{background:var(--route);border-color:var(--route);color:#fff}
+.acts .done[aria-pressed=true]{background:var(--done);border-color:var(--done);color:#fff}
+:root[data-theme="dark"] .acts button[aria-pressed=true]{color:#06231b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .acts button[aria-pressed=true]{color:#06231b}}
+.meta{margin:10px 0 0;font-size:13.5px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:500}
+/* 下方 */
+section.plain{margin-top:12px}
+section.plain h2{font-size:20px;margin:30px 0 10px}
+table{border-collapse:collapse;width:100%}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+tr:last-child td{border-bottom:0}
+th{font-size:12px;color:var(--mute);letter-spacing:.08em;font-weight:500}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin:6px 0}
+.quiz{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.quiz button{padding:9px 18px;border-radius:10px;border:0;background:var(--route);color:#fff;font-weight:700}
+:root[data-theme="dark"] .quiz button{color:#06231b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .quiz button{color:#06231b}}
+.src{font-size:13px;color:var(--mute);margin-top:30px}
+.src a{color:var(--route)}
+@media (max-width:520px){.stop{margin-left:0}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>和弦進行地圖</h1>
+  <p class="sub">5 站、13 條進行,每條在 C、G、D、A 四個調各練一次,共 52 格。點「練會了」打勾,進度會記在這個瀏覽器裡。</p>
+  <div class="prog"><div class="bar"><i id="barfill"></i></div><b id="ptxt">0 / 52</b></div>
+</header>
+
+<div class="ctrl" role="group" aria-label="控制">
+  <span class="lab">調</span>
+  <div class="keys" id="keys"></div>
+  <div class="bpm"><span class="lab">速度</span><input type="range" id="bpm" min="50" max="140" step="5" value="80" aria-label="速度 BPM"><b id="bpmv">80</b></div>
+  <button class="stop" id="stop" type="button">停止</button>
+</div>
+<p class="note" id="capo"></p>
+
+<div class="route" id="route"></div>
+
+<section class="plain">
+  <h2>抽考</h2>
+  <div class="quiz"><button type="button" id="rand">隨機抽一格沒練過的</button><span id="randmsg" class="note" style="margin:0"></span></div>
+</section>
+
+<section class="plain">
+  <h2>四週練完計畫(每天 15 分鐘)</h2>
+  <div class="tw"><table>
+    <tr><th>週</th><th>走到哪一站</th><th>每天做什麼</th></tr>
+    <tr><td>第 1 週</td><td>第 1 站</td><td>3 條進行 × C、G 兩個調。每條先 60 BPM,連續換 8 輪不停才算會。</td></tr>
+    <tr><td>第 2 週</td><td>第 2 站</td><td>加入 Am 與 Em。D、A 兩個調補上第 1 站,並把第 2 站的 C、G 練完。</td></tr>
+    <tr><td>第 3 週</td><td>第 3 站</td><td>轉位和弦(G/B、C/E)和 Dm、Em 換法。先慢,每條只彈和弦不管節奏,再配刷法。</td></tr>
+    <tr><td>第 4 週</td><td>第 4 站與收尾</td><td>Bm、F#m 橫按,小調進行;最後每天抽考 5 題。</td></tr>
+  </table></div>
+</section>
+
+<section class="plain">
+  <h2>每條進行的練法</h2>
+  <ol class="steps">
+    <li><b>不彈,只換指型。</b>左手空按,看著指板從一個和弦換到下一個,換 10 次。</li>
+    <li><b>每個和弦只刷一下。</b>60 BPM,每拍換一個。換不及的那一個和弦單獨拿出來練。</li>
+    <li><b>配上刷法。</b>D · D U · U D U,每小節一個和弦。</li>
+    <li><b>加速。</b>連續 8 輪不停、不卡,速度加 5 BPM。到 100 BPM 就算這格完成。</li>
+  </ol>
+</section>
+
+<p class="src">進行來源:晴天、成都、後來、一千年以後、你不知道的事、小幸運、那些年、平凡之路,來自
+<a href="https://www.hooktheory.com/theorytab" target="_blank" rel="noopener">Hooktheory</a> 的和弦級數與 guitar-study-room 的歌曲頁;字母和弦是我依級數換算的,延伸音已簡化。
+標「常見套路」的沒有逐首查證歌例,所以不列歌名。卡片上亮起的和弦只是節拍提示,不是精確的演奏示範。</p>
+</div>
+
+<script>
+(function(){
+var KEYS={C:['C','D','E','F','G','A','B'],G:['G','A','B','C','D','E','F#'],D:['D','E','F#','G','A','B','C#'],A:['A','B','C#','D','E','F#','G#']};
+var KEYNAMES=['C','G','D','A'];
+var CAPO={C:'',G:'',D:'想唱 D 調:C 型 + Capo 2,或 D 型不用 Capo。',A:'想唱 A 調:G 型 + Capo 2,或 A 型不用 Capo。'};
+var OPEN={C:1,D:1,E:1,G:1,A:1,Am:1,Dm:1,Em:1,C7:1,D7:1,E7:1,G7:1,A7:1,B7:1};
+var QL={'':'','m':'m','7':'7','m7':'m7'};
+/* item: [度數, 性質, 低音度數(可省略)] */
+var STAGES=[
+ {n:'第 1 站',t:'開放和弦起步',g:'只用不用橫按的基本和弦,先把換和弦的手感練出來。'},
+ {n:'第 2 站',t:'流行主力',g:'加入 Am、Em,這三條撐起大部分流行歌的副歌。'},
+ {n:'第 3 站',t:'華語味',g:'轉位和弦與 ii–V 收尾,這是華語歌好聽的原因之一。'},
+ {n:'第 4 站',t:'小調與進階',g:'橫按和弦、小調、爵士式的 ii–V–I。'}
+];
+var P=[
+ {s:0,n:'I–IV–V–I',rn:'I – IV – V – I',it:[[1,''],[4,''],[5,''],[1,'']],tip:'最基本的三和弦。C 調是 C F G C,G 調是 G C D G。先從這條建立「看到級數就知道和弦」的習慣。'},
+ {s:0,n:'I–IV–I–V',rn:'I – IV – I – V',it:[[1,''],[4,''],[1,''],[5,'']],songs:'你不知道的事 主歌(Capo 1,C 型:C F C G)',tip:'回到 I 再去 V,有「等下一句」的感覺。F 先用 Fmaj7 或四弦小橫按代替。'},
+ {s:0,n:'I–V–vi–IV',rn:'I – V – vi – IV',it:[[1,''],[5,''],[6,'m'],[4,'']],songs:'Let It Be(C G Am F)',tip:'流行歌最常見的一條。vi 是同調的小調和弦,C 調是 Am。'},
+ {s:1,n:'vi–IV–I–V',rn:'vi – IV – I – V',it:[[6,'m'],[4,''],[1,''],[5,'']],tip:'同一組和弦換個起點,情緒變得更低、更有故事感。常見套路。'},
+ {s:1,n:'I–vi–IV–V',rn:'I – vi – IV – V',it:[[1,''],[6,'m'],[4,''],[5,'']],tip:'50 年代老歌的進行,到現在還很常見。常見套路。'},
+ {s:1,n:'I–V–vi–iii–IV',rn:'I – V – vi – iii – IV',it:[[1,''],[5,''],[6,'m'],[3,'m'],[4,'']],songs:'小幸運 副歌(F 調:F C Dm Am Bb,簡化);那些年 主歌把 V 換成轉位 V/3',tip:'比第 3 條多一個 iii(C 調是 Em)。vi → iii → IV 是往下走的線條。'},
+ {s:2,n:'卡農進行',rn:'I – V/7 – vi – iii – IV – I/3 – IV – V',it:[[1,''],[5,'',7],[6,'m'],[3,'m'],[4,''],[1,'',3],[4,''],[5,'']],songs:'成都 主歌是它的變體:C G/B Am Em F C/E Dm G(最後用 ii–V 收)',tip:'斜線和弦的低音一路下行。先把 G/B 與 C/E 當成「換一個低音」,指型幾乎不動。'},
+ {s:2,n:'後來 主歌',rn:'I – iii – IV – V – vi – iii – ii – V',it:[[1,''],[3,'m'],[4,''],[5,''],[6,'m'],[3,'m'],[2,'m'],[5,'']],songs:'後來 主歌(C 調:C Em F G Am Em Dm G)',tip:'八個和弦、每個一小節。把後四個 Am Em Dm G 當成一個小循環先練。'},
+ {s:2,n:'晴天 主歌',rn:'I – V/7 – vi – V – IV – I/3 – ii – V',it:[[1,''],[5,'',7],[6,'m'],[5,''],[4,''],[1,'',3],[2,'m'],[5,'']],songs:'晴天 主歌(G 調:G D/F# Em D C G/B Am D)',tip:'D/F# 是 D 加左手拇指或食指壓六弦二格。最難的是 Em → D 的轉位。'},
+ {s:2,n:'王道進行',rn:'IV – V – iii – vi',it:[[4,''],[5,''],[3,'m'],[6,'m']],tip:'日系與華語流行常用,iii 到 vi 有一點悲傷的轉折。常見套路。'},
+ {s:3,n:'小調進行 i–VI–III–VII',rn:'i – VI – III – VII',minor:true,it:[[6,'m'],[4,''],[1,''],[5,'']],songs:'平凡之路 前奏與主歌(F#m D A E)',tip:'這裡的調名是小調:選 A 時是 F#m D A E,選 C 時是 Am F C G。F#m 要橫按二格以上。'},
+ {s:3,n:'ii–V–I',rn:'ii7 – V7 – I',it:[[2,'m7'],[5,'7'],[1,''],[1,'']],tip:'爵士與抒情歌的標準收尾。把 7 和弦的第 7 音聽出來。'},
+ {s:3,n:'一千年以後 主歌',rn:'I – iii7 – ii7 – V7 – I',it:[[1,''],[3,'m7'],[2,'m7'],[5,'7'],[1,'']],songs:'一千年以後 主歌(D 調:D F#m7 Em7 A7 D)',tip:'F#m7、Em7 可先簡化成 F#m、Em;熟了再加第 7 音。'}
+];
+var PC={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,Bb:10,B:11};
+var st={done:{},key:'C',bpm:80};
+try{var s=JSON.parse(localStorage.getItem('chordmap-v1')||'null');if(s&&typeof s==='object'){st.done=s.done||{};st.key=KEYS[s.key]?s.key:'C';st.bpm=+s.bpm||80}}catch(e){}
+function save(){try{localStorage.setItem('chordmap-v1',JSON.stringify(st))}catch(e){}}
+function chordsOf(p,k){var sc=KEYS[k];return p.it.map(function(x){var r=sc[x[0]-1],q=QL[x[1]],nm=r+q,b=x[2]?sc[x[2]-1]:null;return{name:nm+(b?'/'+b:''),base:nm,root:r,q:x[1],bass:b}})}
+var $=function(i){return document.getElementById(i)};
+/* 建頁 */
+var keysEl=$('keys');KEYNAMES.forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.k=k;b.onclick=function(){st.key=k;save();stopPlay();render()};keysEl.appendChild(b)});
+$('bpm').value=st.bpm;$('bpmv').textContent=st.bpm;
+$('bpm').oninput=function(){st.bpm=+this.value;$('bpmv').textContent=st.bpm;save()};
+var routeEl=$('route');
+function render(){
+  Array.prototype.forEach.call(keysEl.children,function(b){b.setAttribute('aria-pressed',b.dataset.k===st.key)});
+  $('capo').textContent=CAPO[st.key]||'';
+  var total=P.length*KEYNAMES.length,cnt=0,h='';
+  STAGES.forEach(function(S,si){
+    var ps=P.map(function(p,i){return[p,i]}).filter(function(x){return x[0].s===si});
+    var sd=0;ps.forEach(function(x){KEYNAMES.forEach(function(k){if(st.done[x[1]+'|'+k])sd++})});cnt+=sd;
+    var sTot=ps.length*KEYNAMES.length;
+    h+='<div class="stage'+(sd===sTot?' full':'')+'"><span class="dot"></span><h2>'+S.n+' '+S.t+' <small>'+sd+' / '+sTot+'</small></h2><p class="goal">'+S.g+'</p><div class="cards">';
+    ps.forEach(function(x){var p=x[0],i=x[1],isd=!!st.done[i+'|'+st.key];
+      var kn=p.minor?KEYS[st.key][5]+'m':st.key;
+      h+='<div class="card'+(isd?' on':'')+'" id="c'+i+'"><div class="top"><div><h3>'+p.n+'</h3><div class="rn">'+p.rn+(p.minor?'(小調)':'')+'</div></div><div class="dots" title="已練會的調">'+
+        KEYNAMES.map(function(k){return'<span class="'+(st.done[i+'|'+k]?'d':'')+'">'+k+'</span>'}).join('')+'</div></div><div class="chords" data-i="'+i+'">'+
+        chordsOf(p,st.key).map(function(c,j){return'<span class="ch'+(OPEN[c.base]?'':' bar2')+'" data-j="'+j+'">'+c.name+'</span>'}).join('')+'</div>'+
+        '<div class="acts"><button type="button" class="play" data-i="'+i+'" aria-pressed="false">▶ 播放 '+kn+'</button><button type="button" class="done" data-i="'+i+'" aria-pressed="'+isd+'">'+(isd?'✓ '+kn+' 已練會':'練會了 '+kn)+'</button></div>'+
+        (p.songs?'<p class="meta"><b>歌例</b> '+p.songs+'</p>':'')+'<p class="meta"><b>練法</b> '+p.tip+'</p></div>'});
+    h+='</div></div>'});
+  routeEl.innerHTML=h;
+  $('barfill').style.width=(cnt/total*100)+'%';$('ptxt').textContent=cnt+' / '+total;
+  routeEl.dataset.cnt=cnt;
+}
+routeEl.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var i=+b.dataset.i;
+  if(b.classList.contains('done')){var k=i+'|'+st.key;if(st.done[k])delete st.done[k];else st.done[k]=1;save();var was=play.i===i;stopPlay();render();return}
+  if(b.classList.contains('play')){if(play.on&&play.i===i){stopPlay();return}startPlay(i)}
+});
+$('stop').onclick=function(){stopPlay()};
+$('rand').onclick=function(){
+  var left=[];P.forEach(function(p,i){KEYNAMES.forEach(function(k){if(!st.done[i+'|'+k])left.push([i,k])})});
+  if(!left.length){$('randmsg').textContent='52 格全部完成。';return}
+  var r=left[Math.floor(Math.random()*left.length)];st.key=r[1];save();stopPlay();render();
+  var el=$('c'+r[0]);if(el){el.classList.add('pick');el.scrollIntoView({behavior:'smooth',block:'center'})}
+  $('randmsg').textContent='抽到:'+P[r[0]].n+','+r[1]+' 調。60 BPM 起,連續 8 輪不停。';
+};
+/* 聲音:每小節一個和弦,刷法 D · D U · U D U */
+var ctx=null,play={on:false,i:-1,bar:0,slot:0,next:0,timer:null};
+var PAT=[1,0,1,1,0,1,1,1]; /* 1=刷 */
+var DIRS=['D','','D','U','','U','D','U'];
+function midiF(m){return 440*Math.pow(2,(m-69)/12)}
+function pluck(t,f,g){
+  var o=ctx.createOscillator(),o2=ctx.createOscillator(),fl=ctx.createBiquadFilter(),a=ctx.createGain();
+  o.type='triangle';o2.type='sawtooth';o.frequency.value=f;o2.frequency.value=f;
+  var g2=ctx.createGain();g2.gain.value=.25;
+  fl.type='lowpass';fl.frequency.setValueAtTime(3200,t);fl.frequency.exponentialRampToValueAtTime(700,t+.5);
+  a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0008,t+.9);
+  o.connect(fl);o2.connect(g2);g2.connect(fl);fl.connect(a);a.connect(ctx.destination);
+  o.start(t);o2.start(t);o.stop(t+1);o2.stop(t+1);
+}
+function voicing(c){
+  var r=48+PC[c.root],iv={'':[0,4,7],'m':[0,3,7],'7':[0,4,7,10],'m7':[0,3,7,10]}[c.q];
+  var bass=c.bass?36+PC[c.bass]:r-12;if(c.bass&&bass>r-5)bass-=12;
+  return{bass:bass,tones:iv.map(function(x){return r+12+x-(r+12>66?12:0)})};
+}
+function strum(t,c,down){
+  var v=voicing(c),tones=down?v.tones:v.tones.slice().reverse();
+  if(!down)tones=tones.slice(0,3);
+  tones.forEach(function(m,k){pluck(t+k*.012,midiF(m),down?.11:.07)});
+}
+function startPlay(i){
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){return}
+  stopPlay();
+  play.on=true;play.i=i;play.bar=0;play.slot=0;play.next=ctx.currentTime+.1;
+  var btn=document.querySelector('.play[data-i="'+i+'"]');if(btn)btn.setAttribute('aria-pressed','true');
+  play.timer=setInterval(tick,25);
+}
+function stopPlay(){
+  play.on=false;clearInterval(play.timer);
+  document.querySelectorAll('.play[aria-pressed=true]').forEach(function(b){b.setAttribute('aria-pressed','false')});
+  document.querySelectorAll('.ch.now').forEach(function(c){c.classList.remove('now')});
+}
+function tick(){
+  if(!play.on)return;
+  var cs=chordsOf(P[play.i],st.key),sd=60/st.bpm/2;
+  while(play.next<ctx.currentTime+.15){
+    var c=cs[play.bar%cs.length];
+    if(play.slot===0){
+      pluck(play.next,midiF(voicing(c).bass),.16);
+      (function(j,at){setTimeout(function(){if(!play.on)return;document.querySelectorAll('.ch.now').forEach(function(x){x.classList.remove('now')});var e=document.querySelector('.chords[data-i="'+play.i+'"] [data-j="'+j+'"]');if(e)e.classList.add('now')},Math.max(0,(at-ctx.currentTime)*1000))})(play.bar%cs.length,play.next);
+    }
+    if(PAT[play.slot])strum(play.next,c,DIRS[play.slot]==='D');
+    if(play.slot%2===0&&play.slot!==0&&false){}
+    play.next+=sd;play.slot++;
+    if(play.slot>=8){play.slot=0;play.bar++}
+  }
+}
+render();
+})();
+</script>
+
+</body></html>

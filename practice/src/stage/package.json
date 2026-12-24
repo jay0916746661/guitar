@@ -1,0 +1,12 @@
+{
+  "name": "trio-stage",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "esbuild entry.ts --bundle --minify --format=iife --global-name=Trio --target=es2021 --banner:js='/* GemJam Jazz Trio (Google Creative Lab), Apache-2.0, adapted; bundles three.js 0.187 (MIT). See NOTICE.txt */' --outfile=../../jam/trio-lib.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

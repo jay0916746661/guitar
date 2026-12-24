@@ -1,0 +1,16 @@
+合奏（jam/）改寫自 GemJam「Jazz Trio」
+https://github.com/googlecreativelab/agent-skills/tree/main/gemjam  Copyright 2026 Google LLC, Apache License 2.0
+https://www.apache.org/licenses/LICENSE-2.0
+Changes: stage scene, models and lighting replaced; stage can pause, asset paths moved, UI rewritten, tempo/transpose/fretboard added, Gemini replaced by Claude.
+
+Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0 (MP3 excerpts)
+https://creativecommons.org/licenses/by/3.0/
+Bass: Otto Rubner double bass, D. Smolken / Karoryfer Samples, CC0
+Drums: Virtuosity Drums, Versilian Studios / Karoryfer Samples, played by Austin McMahon, CC0
+Double bass and drum kit models: Jim (Blender)
+Grand Piano model: Raphael Baget, CC BY 4.0, modified (mirrored, keys separated, textures reduced, bench added)
+https://sketchfab.com/3d-models/grand-piano-77ef2018382f4165a65372e594ed538e
+https://creativecommons.org/licenses/by/4.0/
+Floor and rug textures: Poly Haven, CC0
+
+three.js 0.187, MIT
