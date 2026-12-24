@@ -1,0 +1,50 @@
+# 給所有 AI 的說明（Claude、ChatGPT、Codex、Gemini、Antigravity、Duet、Dot、Muse）
+
+這是 Jim 的樂器與跳舞練習網頁，程式都在 `practice/`。純 HTML／CSS／JS，改完存檔就能看，不用建置（只有 3D 舞台例外）。
+
+## 先看哪個檔案
+| 要改什麼 | 檔案 |
+|---|---|
+| 版面、分頁、按鈕文字 | `practice/index.html` |
+| 顏色、字級、間距 | `practice/css/app.css`（合奏專用：`practice/jam/jam.css`） |
+| 跳舞、五度圈、指板、節拍器的行為 | `practice/js/app.js` |
+| 跳舞招式和歌單 | `practice/js/data.js` |
+| 吉他歌曲、和弦表、和弦進行 | `practice/js/chord-data.js`（程式在 `js/chord-map.js`） |
+| 吉他選曲簿、和弦地圖（獨立頁面） | `practice/guitar/songs.html`、`practice/guitar/chords.html` |
+| 即興練習清單的和弦譜 | `practice/jam/songs.js` |
+| 合奏畫面、清單、導音線 | `practice/jam/jam.js` |
+| 3D 舞台、燈光、三重奏聲音 | `practice/src/stage/`，改完要重新建置 |
+| 樂器模型和烘焙光影（Blender） | `practice/src/blender/`，只當參考，路徑和原始模型不在這裡 |
+
+`practice/jam/trio-lib.js` 是建置出來的檔案，不要直接改。
+
+## 新增或修改一首和弦譜
+在 `practice/jam/songs.js` 加一行。空白分小節；`_` 同一小節換和弦；`:2` 拍數；`%` 重複上一小節；`[A]` 段落；`@3` 之後每小節 3 拍。
+```js
+"歌名":{bpm:120,feel:"swing",ok:0,note:"可省略",c:"[A] Dm7 G7 Cmaj7 % [B] Fmaj7 Bb7 Em7_A7 Dm7_G7"},
+```
+- `ok:1` 只給有對過公開來源的譜，沒對過一律 `ok:0`。
+- 歌名要和 `jam.js` 清單裡的一字不差，才會連起來。
+
+## 預覽與測試
+```bash
+cd practice && python3 -m http.server 8000      # 開 http://localhost:8000
+pip install playwright && playwright install chromium
+python3 practice/test/check.py                  # 在 repo 根目錄跑，最後一行要是 ERR []
+```
+重新建置 3D 舞台：`cd practice/src/stage && npm install && npm run build`
+
+## 規則
+1. 開新分支改，改完發 PR，回報分支名和 PR 連結。不要直接推 `main`，不要 force push，不要刪 repo。
+2. 這個 repo 是公開的。不放客戶、老師、同學的名字、聯絡方式或影片，不放公司資料、密碼、金鑰。
+3. 不放有版權的主旋律、歌詞或樂譜圖片，只放和弦與曲式。
+4. 不確定的事寫「待查」，不要編。
+5. `practice/jam/NOTICE.txt` 和頁面下方的出處要留著，新增素材要補上授權。
+6. 手機寬度 390px 要能用，不能左右捲動。介面用台灣繁體中文。
+7. 改了檔案結構或格式，同一個 PR 要更新這份說明。
+
+## 回報格式
+做了什麼、改了哪些檔案、測試結果、沒做到什麼。
+
+## 使用者資料存在哪
+都在使用者自己的瀏覽器：`localStorage` 的 `prac-v1`、`jam-v1`、`impro-v1`、`chordmap-v1`，自己加的譜照片在 IndexedDB。改名會讓 Jim 的練習紀錄不見。
