@@ -14,7 +14,17 @@ with sync_playwright() as p:
     g.click('[data-d=mine]'); g.click('#met'); time.sleep(.5); g.click('#met')
     g.click('[data-p=gtr]'); time.sleep(.5); print('uni',g.locator('#uni .box').count()); g.click('[data-g=songs]'); time.sleep(1);
     g.click('[data-p=jam]'); time.sleep(12); print('jam',g.locator('#jlL .jl').count(),repr(g.inner_text('#jmX')) if g.locator('#jmX').count() else 'staged',g.locator('canvas').count())
-    g.locator('#jlL .jp').nth(3).click(); time.sleep(2); print(g.inner_text('#jmYt'),g.locator('#jmB button').count()); g.evaluate('scrollTo(0,0)'); time.sleep(3);
+    print('today',g.inner_text('#jmTdT'),'/',g.inner_text('#jmTdS')); names=g.locator('#jlL .jl b').all_inner_texts(); bad=[]
+    for n in range(28):                                            # 每首都打開，逐小節看指板、四種模式
+        g.locator('#jlL .jp').nth(n).click(); bars=g.locator('#jmB button').count(); ok=g.locator('#jmStp').is_visible()
+        if ok:
+            r=g.evaluate("""()=>{const o=[];for(const m of ['g37','scale','grip','tone']){document.querySelector('#jmMo [data-m='+m+']').click();document.querySelectorAll('#jmB button').forEach(b=>{b.click();const t=document.getElementById('jmTx').innerText+document.getElementById('jmGr').innerHTML;if(/undefined|NaN|null/.test(t))o.push(b.textContent+m)})}return o}""")
+            if r: bad.append((names[n],r[:3]))
+    print('bad',bad); g.locator('#jlL .jp').nth(3).click(); print(g.inner_text('#jmYt'),g.locator('#jmB button').count(),g.locator('#jmRg button').all_inner_texts())
+    g.locator('#jmRg button').last.click(); g.locator('#jmStL .jp').nth(5).click(); g.wait_for_function("document.getElementById('jmG').textContent==='停止'",timeout=30000)
+    seen=[]
+    for _ in range(26): time.sleep(.5); seen.append(g.inner_text('#jmI').split('／')[0]+'@'+g.inner_text('#jmVo'))
+    print('loop2',list(dict.fromkeys(seen))); g.locator('#jmStL .jl button').first.click(); g.click('#jmG'); print(g.inner_text('#jmStN'),'|',g.inner_text('#jmTdD'))
     print('w',g.evaluate('document.documentElement.scrollWidth'),'ERR',er); b.close()
 s.terminate()
 sys.exit(1 if er else 0)
