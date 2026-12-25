@@ -14,3 +14,6 @@ https://creativecommons.org/licenses/by/4.0/
 Floor and rug textures: Poly Haven, CC0
 
 three.js 0.187, MIT
+
+Logic backing loops (jam/logic): written for 爵士101, recorded as full performances with Logic Pro instruments (Studio Grand, Roots Upright, Speakeasy). Not for reuse as sample packs.
+Chord progression library (jam/prog-data.js): roman numerals and song titles only, compiled from the sources linked beside each entry.
