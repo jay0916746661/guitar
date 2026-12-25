@@ -12,7 +12,7 @@
 | 吉他歌曲、和弦表、和弦進行 | `practice/js/chord-data.js`（程式在 `js/chord-map.js`） |
 | 吉他選曲簿、和弦地圖（獨立頁面） | `practice/guitar/songs.html`、`practice/guitar/chords.html` |
 | 即興練習清單的和弦譜 | `practice/jam/songs.js` |
-| 合奏畫面、清單、導音線 | `practice/jam/jam.js` |
+| 合奏頁：段落循環、自動加速、指板、按法、六步練習、練習紀錄、清單 | `practice/jam/jam.js`（六步的文字在 `STEP`，按法在 `grips()`，音階對應在 `scale()`） |
 | 3D 舞台、燈光、三重奏聲音 | `practice/src/stage/`，改完要重新建置 |
 | 樂器模型和烘焙光影（Blender） | `practice/src/blender/`，只當參考，路徑和原始模型不在這裡 |
 | Logic 伴奏（五段分軌循環，速度固定） | `practice/jam/logic.js`、音檔在 `practice/jam/logic/` |
@@ -36,6 +36,9 @@ python3 practice/test/check.py                  # 在 repo 根目錄跑，最後
 ```
 重新建置 3D 舞台：`cd practice/src/stage && npm install && npm run build`
 
+## 方向
+Jim 要的是「實際幫他練會」：譜、按法、慢速、循環、紀錄優先。3D 舞台預設收起來，不要再往畫面加工。
+
 ## 規則
 1. 開新分支改，改完發 PR，回報分支名和 PR 連結。不要直接推 `main`，不要 force push，不要刪 repo。
 2. 這個 repo 是公開的。不放客戶、老師、同學的名字、聯絡方式或影片，不放公司資料、密碼、金鑰。
@@ -49,4 +52,4 @@ python3 practice/test/check.py                  # 在 repo 根目錄跑，最後
 做了什麼、改了哪些檔案、測試結果、沒做到什麼。
 
 ## 使用者資料存在哪
-都在使用者自己的瀏覽器：`localStorage` 的 `prac-v1`、`jam-v1`、`impro-v1`、`chordmap-v1`，自己加的譜照片在 IndexedDB。改名會讓 Jim 的練習紀錄不見。
+都在使用者自己的瀏覽器：`localStorage` 的 `prac-v1`、`jam-v1`、`impro-v1`、`impro-log-v1`、`chordmap-v1`，自己加的譜照片在 IndexedDB。改名會讓 Jim 的練習紀錄不見。
