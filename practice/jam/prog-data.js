@@ -1,7 +1,7 @@
 /* 和弦進行庫。c：級數.和弦種類，空白分小節、_ 同一小節換和弦、% 重複上一小節；級數一律從主音算（小調的主和弦也是 1）。
-   s：歌曲例子；r：來源代號；v:0＝我們補的、還沒逐一對過來源（畫面會標「待查」）。只放和弦，不放旋律歌詞。 */
+   s：歌曲例子；r：來源代號；v:0＝我們補的、還沒逐一對過來源（畫面會標「待查」，目前沒有）。只放和弦，不放旋律歌詞。 */
 window.PROG_SRC={JG:["Jazz Guitar Online","https://www.jazzguitar.be/blog/jazz-chord-progressions/"],JA:["Jazzadvice","https://www.jazzadvice.com/lessons/10-essential-jazz-chord-progressions/"],GL:["Guitar Lobby","https://www.guitarlobby.com/jazz-chord-progressions"],HT:["Hooktheory","https://www.hooktheory.com/blog/jazz-chord-progressions/"],PJ:["Piano With Jonny","https://pianowithjonny.com/?p=20998"],
-KU:["Chord Progression Handbook（堪薩斯大學）","https://kuscholarworks.ku.edu/bitstream/handle/1808/29434/Matney_Niemuth_2019_Chord_Progression_Handbook.pdf"],AS:["American Songwriter","https://americansongwriter.com/measure-measure-30-solid-gold-chord-progressions/"],W4:["維基：I–V–vi–IV 歌單","https://en.wikipedia.org/wiki/List_of_songs_containing_the_I–V–vi–IV_progression"],WR:["維基：王道進行","https://en.wikipedia.org/wiki/Royal_road_progression"],RC:["維基：Rhythm changes","https://en.wikipedia.org/wiki/Rhythm_changes"],MW:["維基：Montgomery-Ward bridge","https://en.wikipedia.org/wiki/Montgomery-Ward_bridge"],LB:["維基：Lady Bird","https://en.wikipedia.org/wiki/Lady_Bird_(composition)"],LP:["維基：和弦進行列表","https://en.wikipedia.org/wiki/List_of_chord_progressions"],BD:["維基：Backdoor progression","https://en.wikipedia.org/wiki/Backdoor_progression"],OM:["Open Music Theory","https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/"]};
+KU:["Chord Progression Handbook（堪薩斯大學）","https://kuscholarworks.ku.edu/bitstream/handle/1808/29434/Matney_Niemuth_2019_Chord_Progression_Handbook.pdf"],AS:["American Songwriter","https://americansongwriter.com/measure-measure-30-solid-gold-chord-progressions/"],W4:["維基：I–V–vi–IV 歌單","https://en.wikipedia.org/wiki/List_of_songs_containing_the_I–V–vi–IV_progression"],WR:["維基：王道進行","https://en.wikipedia.org/wiki/Royal_road_progression"],RC:["維基：Rhythm changes","https://en.wikipedia.org/wiki/Rhythm_changes"],MW:["維基：Montgomery-Ward bridge","https://en.wikipedia.org/wiki/Montgomery-Ward_bridge"],LB:["維基：Lady Bird","https://en.wikipedia.org/wiki/Lady_Bird_(composition)"],LP:["維基：和弦進行列表","https://en.wikipedia.org/wiki/List_of_chord_progressions"],BD:["維基：Backdoor progression","https://en.wikipedia.org/wiki/Backdoor_progression"],MB:["維基：十二小節藍調","https://en.wikipedia.org/wiki/Twelve-bar_blues"],EB:["維基：八小節藍調","https://en.wikipedia.org/wiki/Eight-bar_blues"],GP:["Guitar Player","https://www.guitarplayer.com/technique/how-to-play-the-blues-chords-patterns-and-fills-for-major-and-minor-blues"],BI:["Blues Guitar Institute","https://www.bluesguitarinstitute.com/8-bar-blues"],JL:["JazzGuitarLessons","https://learn.jazzguitarlessons.net/blog/jazz-blues-songs-list-top-50-blues-heads"],UT:["猶他大學爵士曲目表","https://music.utah.edu/documents/ensemble-audition-excerpts/jazz/2022/university_of_utah_jazz_tune_list_for_auditions.pdf"],JU:["JustinGuitar","https://justinguitar.com/songs/the-animals-house-of-the-rising-sun-chords-tabs-guitar-lesson-bs-610"],NP:["nippon.com","https://www.nippon.com/ja/japan-topics/g01096/"],F5:["維基：50s progression","https://en.wikipedia.org/wiki/50s_progression"],OM:["Open Music Theory","https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/"]};
 window.PROGS=[
 ["爵士：先練這些",[
 {n:"大調二五一",c:"2.m7 5.7 1.maj7 %",f:"swing",b:120,s:["Tune Up","Satin Doll","Afternoon in Paris","L-O-V-E","Anything Goes"],r:"JG HT"},
@@ -35,9 +35,11 @@ window.PROGS=[
 {n:"Dorian 一個和弦",c:"1.m7 % % %",f:"swing",b:130,s:["So What（A 段；B 段升半音）","Little Sunflower"],r:"HT"}]],
 ["藍調",[
 {n:"十二小節藍調",c:"1.7 % % % 4.7 % 1.7 % 5.7 4.7 1.7 5.7",f:"shuffle",b:110,s:["Kansas City","Pride and Joy","Tutti Frutti","Rock and Roll（Led Zeppelin）","I Got You (I Feel Good)"],r:"KU"},
-{n:"爵士藍調",c:"1.7 4.7 1.7 % 4.7 % 1.7 6.7 2.m7 5.7 1.7 2.m7_5.7",f:"swing",b:130,s:["Billie's Bounce","Straight, No Chaser","Au Privave"],r:"GL",v:0,t:"和弦有來源；歌名照你的即興練習清單放的，各版本換法會不同。"},
-{n:"小調藍調",c:"1.m7 % % % 4.m7 % 1.m7 % b6.7 5.7 1.m7 5.7",f:"swing",b:120,s:["Mr. P.C.","The Thrill Is Gone"],r:"",v:0},
-{n:"八小節藍調",c:"1.7 5.7 4.7 % 1.7 5.7 1.7 5.7",f:"shuffle",b:90,s:["Key to the Highway"],r:"LP",v:0,t:"進行有來源，歌名待查。"}]],
+{n:"爵士藍調",c:"1.7 4.7 1.7 % 4.7 % 1.7 6.7 2.m7 5.7 1.7 2.m7_5.7",f:"swing",b:130,s:["Au Privave","Tenor Madness","Billie's Bounce","Now's the Time","Straight, No Chaser","Sandu"],r:"GL UT JL",t:"這是通用版，每首在第 8–10 小節的換法會有一點不同。"},
+{n:"小調藍調",c:"1.m7 % % % 4.m7 % 1.m7 % b6.7 5.7 1.m7 5.7",f:"swing",b:120,s:["Mr. P.C.","Equinox","The Thrill Is Gone"],r:"MB GP",t:"〈The Thrill Is Gone〉的降六級彈 maj7。"},
+{n:"八小節藍調",c:"1.7 5.7 4.7 % 1.7 5.7 1.7 5.7",f:"shuffle",b:90,s:["Key to the Highway"],r:"BI EB"},
+{n:"八小節藍調，慢慢走",c:"1.7 % 4.7 % 1.7 5.7 1.7_4.7 1.7_5.7",f:"shuffle",b:80,s:["Worried Life Blues"],r:"EB"},
+{n:"八小節藍調，前四小節不動",c:"1.7 % % % 4.7 % 5.7 1.7",f:"shuffle",b:95,s:["Heartbreak Hotel"],r:"EB"}]],
 ["小調",[
 {n:"安達魯西亞下行",c:"1.m b7.maj b6.maj 5.7",f:"pop",b:110,s:["Hit the Road Jack","Stray Cat Strut","Song for My Father（A 段）","Sultans of Swing","Summertime"],r:"JG"},
 {n:"線條下行（和弦不動）",c:"1.m 1.mMaj7 1.m7 1.m6",f:"ballad",b:80,s:["My Funny Valentine","Stairway to Heaven（開頭）","Blue Skies","It Don't Mean a Thing"],r:"JG PJ"},
@@ -50,13 +52,15 @@ window.PROGS=[
 {n:"小調兩小節",c:"1.m b6.maj_5.7",f:"pop",b:125,s:["Sweet Dreams (Are Made of This)"],r:"AS"},
 {n:"小一、小五、降七",c:"1.m7 5.m7_b7.maj",f:"ballad",b:78,s:["Ain't No Sunshine"],r:"AS"},
 {n:"降六回小一",c:"b6.maj % 1.m %",f:"pop",b:135,s:["Eleanor Rigby"],r:"AS"},
-{n:"日昇之屋",c:"1.m b3.maj 4.maj b6.maj 1.m b3.maj 5.7 %",f:"ballad",b:78,s:["House of the Rising Sun"],r:"",v:0}]],
+{n:"日昇之屋",c:"1.m b3.maj 4.maj b6.maj 1.m b3.maj 5.maj % 1.m b3.maj 4.maj b6.maj 1.m 5.maj 1.m 5.maj",f:"ballad",b:78,s:["House of the Rising Sun"],r:"JU",t:"原曲是 6/8，這裡用 4/4 伴奏。"}]],
 ["流行：四個和弦",[
 {n:"一五六四",c:"1.maj 5.maj 6.m 4.maj",f:"pop",b:100,s:["No Woman, No Cry","I'm Yours","Take On Me","Beast of Burden","Torn","Wherever You Will Go"],r:"W4 KU"},
 {n:"六四一五",c:"6.m 4.maj 1.maj 5.maj",f:"pop",b:100,s:["Despacito","Numb","Faded","Otherside","Love the Way You Lie","平凡之路（前奏與主歌）"],r:"W4",t:"〈平凡之路〉照練習版原有的譜。"},
 {n:"四一五六",c:"4.maj 1.maj 5.maj 6.m",f:"pop",b:100,s:["Umbrella","Down（Jay Sean）","Bad Blood"],r:"W4"},
 {n:"一六四五（50 年代）",c:"1.maj 6.m 4.maj 5.maj",f:"ballad",b:100,s:["Stand by Me","Earth Angel","Duke of Earl","Perfect（Ed Sheeran）"],r:"KU"},
 {n:"一四六五",c:"1.maj 4.maj 6.m 5.maj",f:"pop",b:108,s:["More Than a Feeling","She Drives Me Crazy"],r:"KU AS"},
+{n:"一三四小四",c:"1.maj 3.maj 4.maj 4.m",f:"ballad",b:92,s:["Creep"],r:"EB",t:"第四個和弦變小調，那個半音下行就是味道所在。"},
+{n:"一六小四五",c:"1.maj 6.m 4.m 5.maj",f:"ballad",b:85,s:["Sleep Walk"],r:"F5"},
 {n:"卡農",c:"1.maj 5.maj 6.m 3.m 4.maj 1.maj 4.maj 5.maj",f:"pop",b:90,s:["Canon in D（Pachelbel）","Basket Case（變體）","Hook（變體）"],r:"LP KU"},
 {n:"一、六屬七、二、五",c:"1.maj 6.7 2.m7 5.7",f:"ballad",b:90,s:["Crazy（Willie Nelson）","Big Girls Don't Cry"],r:"KU"},
 {n:"散拍進行",c:"1.maj 6.7 2.7 5.7",f:"swing",b:140,s:["Alice's Restaurant","Walk Right In"],r:"KU"},
@@ -69,7 +73,7 @@ window.PROGS=[
 {n:"王道接二五一",c:"4.maj7 5.7 3.m7 6.m7 2.m7 5.7 1.maj7 %",f:"pop",b:110,s:["Together Forever","Saturn（Stevie Wonder）","Não quero dinheiro（副歌）"],r:"WR"},
 {n:"四五一六",c:"4.maj 5.maj 1.maj 6.m",f:"pop",b:125,s:["Heavy Rotation（AKB48）"],r:"WR"},
 {n:"二五三六",c:"2.m7 5.maj 3.m7 6.m",f:"funk",b:84,s:["Dilemma（Nelly）"],r:"WR"},
-{n:"四三六（Just the Two of Us）",c:"4.maj7 3.7 6.m7 5.m7_1.7",f:"funk",b:96,s:["Just the Two of Us"],r:"",v:0,t:"日本叫「丸サ進行」。很適合練 neo soul。"}]],
+{n:"四三六（Just the Two of Us）",c:"4.maj7 3.7 6.m7 5.m7_1.7",f:"funk",b:96,s:["Just the Two of Us","丸の内サディスティック（椎名林檎）","愛を伝えたいだとか（あいみょん）"],r:"NP",t:"日本叫「丸サ進行」。日文歌有的省掉最後的小五級。"}]],
 ["搖滾、民謠、放克",[
 {n:"一四來回",c:"1.maj % 4.maj %",f:"rock",b:110,s:["I Still Haven't Found What I'm Looking For","Born in the U.S.A.","Lively Up Yourself","Paperback Writer"],r:"KU"},
 {n:"一五來回",c:"1.maj % 5.7 %",f:"pop",b:120,s:["Jambalaya","Achy Breaky Heart","Banana Boat Song"],r:"KU"},
