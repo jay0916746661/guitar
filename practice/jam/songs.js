@@ -1,7 +1,7 @@
 /* 即興練習清單的和弦譜。空白分小節；「_」＝同一小節換和弦；「:2」＝拍數；「%」＝重複上一小節；「[A]」＝段落；「@3」＝之後每小節 3 拍。
    只有和弦和曲式，不含主旋律。ok:1＝有對過公開來源；0＝照常見版本整理，未逐小節核對。 */
 window.JAM_SONGS={
-"So What":{bpm:132,feel:"swing",ok:0,c:"[A] Dm7 % % % % % % % [A] Dm7 % % % % % % % [B] Ebm7 % % % % % % % [A] Dm7 % % % % % % %"},
+"So What":{bpm:132,feel:"swing",ok:1,c:"[A] Dm7 % % % % % % % [A] Dm7 % % % % % % % [B] Ebm7 % % % % % % % [A] Dm7 % % % % % % %"},
 "Cold Duck Time":{bpm:120,feel:"funk",ok:1,c:"[12 小節] F7 Bb7 F7 Bb7 F7 Bb7 F7 Bb7 Dbmaj7 Ebmaj7 F7 Bb7"},
 "The Chicken":{bpm:96,feel:"funk",ok:0,c:"[16 小節] Bb7 % % % Eb7 % D7 G7 C7 % % % Bb7 % % %"},
 "Watermelon Man":{bpm:124,feel:"funk",ok:0,c:"[16 小節] F7 % % % Bb7 % F7 % C7 Bb7 C7 Bb7 C7 Bb7 F7 %"},
