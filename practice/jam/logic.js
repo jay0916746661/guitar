@@ -8,10 +8,14 @@ const L=[["iivi-0","二五一","C・100",9.6,"Dm7 G7 Cmaj7 Cmaj7"],["walking-1",
 const R={C:0,D:2,E:4,F:5,G:7,A:9,Bb:10},Q={maj7:[0,4,7,11],m7:[0,3,7,10],"7":[0,4,7,10]},IV={0:"1",3:"♭3",4:"3",7:"5",10:"♭7",11:"7"},K=[["piano","鋼琴"],["bass","低音提琴"],["drums","鼓"]];
 const on={piano:true,bass:true,drums:true},buf={};let cur=L[0],ctx,play=null,ver=0,shown=-1,busy=false;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},nice=s=>s.replace("Bb","B♭");
-const box=el("div","box"),h=el("h2","","Logic 伴奏");h.dataset.ic="music";box.id="lgB";
+const box=el("div","box");box.id="lgB";
 const pick=el("div","mood"),now=el("div","jch"),big=el("b"),nx=el("span"),info=el("small"),bars=el("div","jbar"),go=el("button","big"),part=el("div","jpt"),sc=el("div","scroll"),msg=el("p"),note=el("p","","紅色是根音，綠色是 3 音和 7 音。速度和調固定，要調速度用下面的三重奏。");
 pick.setAttribute("role","group");pick.setAttribute("aria-label","選伴奏");pick.style.flexWrap="wrap";part.setAttribute("role","group");part.setAttribute("aria-label","誰上場");msg.setAttribute("role","status");msg.hidden=true;go.type="button";
-now.append(big,nx,info);box.append(pick,now,bars,go,msg,part,sc,note);P.prepend(h,box);
+now.append(big,nx,info);box.append(pick,now,bars,go,msg,part,sc,note);
+// 可收合的一塊；開關狀態記在這台裝置
+window.jamFold=function(id,title,nodes,prev){const d=el("details","jfold"),m=el("summary","",title),K="jfold-"+id;d.id=id;d.append(m,...nodes);try{d.open=localStorage.getItem(K)==="1"}catch(e){}d.ontoggle=()=>{try{localStorage.setItem(K,d.open?"1":"0")}catch(e){}};const a=prev||document.getElementById("jmTd");if(a)a.after(d);else P.prepend(d);return d};
+const css=el("style","",".jfold{margin:0 0 12px}.jfold>summary{cursor:pointer;background:var(--card);border-radius:14px;padding:14px 16px;font-size:17px;font-weight:600;min-height:20px;box-shadow:var(--sh)}.jfold[open]>summary{margin-bottom:10px}");document.head.append(css);
+const fold=window.jamFold("lgF","Logic 伴奏（五段）",[box]);
 function neck(c){const m=/^([A-G]b?)(.*)$/.exec(c),r=R[m[1]],t=Q[m[2]];let s="";
   for(let f=0;f<=12;f++)s+=`<line x1="${34+f*48}" x2="${34+f*48}" y1="18" y2="158" stroke="var(--i3)" stroke-width="${f?1.5:5}"/>`+(f?`<text x="${10+f*48}" y="184" text-anchor="middle" font-size="13" fill="var(--i2)">${f}</text>`:"");
   [64,59,55,50,45,40].forEach((p,i)=>{const y=18+i*28;s+=`<line x1="34" x2="610" y1="${y}" y2="${y}" stroke="var(--i2)" stroke-width="${1+i*.3}"/>`});
@@ -26,11 +30,11 @@ async function start(bar){stop();const v=ver;msg.hidden=true;ctx=ctx||new AC();c
     const s=b.map((x,i)=>{const n=ctx.createBufferSource(),q=ctx.createGain();n.buffer=x;n.loop=true;n.loopStart=PAD;n.loopEnd=PAD+c.len;q.gain.value=on[K[i][0]]?1:0;m[K[i][0]]=q;n.connect(q);q.connect(g);n.start(t,PAD+off);return n});
     busy=false;play={g,s,m,t0:t-off};ui();loop()}
   catch(e){if(v===ver){busy=false;ui();msg.textContent="伴奏沒有載入，再按一次開始。";msg.hidden=false}}}
-function loop(){if(!play)return;if(!P.offsetParent)return stop();const x=Math.max(0,ctx.currentTime-play.t0)%cur.len,i=Math.min(cur.c.length-1,Math.floor(x/cur.len*cur.c.length+1e-6));if(i!==shown)show(i);requestAnimationFrame(loop)}
+function loop(){if(!play)return;if(!box.offsetParent)return stop();const x=Math.max(0,ctx.currentTime-play.t0)%cur.len,i=Math.min(cur.c.length-1,Math.floor(x/cur.len*cur.c.length+1e-6));if(i!==shown)show(i);requestAnimationFrame(loop)}
 function grid(){bars.replaceChildren(...cur.c.map((c,i)=>{const b=el("button","",nice(c));b.type="button";b.setAttribute("aria-label","從第 "+(i+1)+" 小節開始，"+nice(c));b.onclick=()=>{show(i);start(i)};return b}))}
 pick.append(...L.map(t=>{const b=el("button","",t.n);b.type="button";b.onclick=()=>{const p=!!play;stop();cur=t;grid();show(0);ui();if(p)start(0)};return b}));
 part.append(...K.map(([k,n])=>{const b=el("button","",n);b.type="button";b.dataset.k=k;b.onclick=()=>{on[k]=!on[k];if(play)play.m[k].gain.setTargetAtTime(on[k]?1:0,ctx.currentTime,.02);ui()};return b}));
 go.onclick=()=>{if(play||busy)stop();else start(shown<0?0:shown)};
-document.addEventListener("click",e=>{if(play&&e.isTrusted&&e.target.closest&&e.target.closest("#jmG,.jp"))stop()},true);
+document.addEventListener("click",e=>{if(play&&e.isTrusted&&e.target.closest&&(e.target.closest("#jmG,#pgB .big,#pgB .jbar button")||e.target.closest(".jp,.s1")))stop()},true);
 grid();show(0);ui();
 })();

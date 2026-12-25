@@ -14,6 +14,7 @@
 | 即興練習清單的和弦譜 | `practice/jam/songs.js` |
 | 合奏畫面、清單、導音線 | `practice/jam/jam.js` |
 | Logic 伴奏（五段分軌循環，速度固定） | `practice/jam/logic.js`、音檔在 `practice/jam/logic/` |
+| 和弦進行庫（級數、歌曲例子、出處） | 資料 `practice/jam/prog-data.js`，播放和清單 `practice/jam/prog.js` |
 | 3D 舞台、燈光、三重奏聲音 | `practice/src/stage/`，改完要重新建置 |
 | 樂器模型和烘焙光影（Blender） | `practice/src/blender/`，只當參考，路徑和原始模型不在這裡 |
 
