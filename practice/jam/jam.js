@@ -267,5 +267,8 @@ function list(){const n=[0,0,0];const el=(t,c,x)=>{const e=document.createElemen
     const p=el("button","jp",has(t)?"練":"放譜");p.type="button";p.setAttribute("aria-label",t+(has(t)?"：看譜跟著練":"：放我的譜"));p.onclick=()=>open(t,k);r.append(p);
     g.append(r)});return [el("p","jlh",h),g]}));
   $("jlN").textContent=(n[0]+n[1]+n[2])+" 首・練習中 "+n[1]+"・會了 "+n[2]}
+// ---- 給「分段練」用：目前這首的和弦、只循環某幾小節 ----
+window.JAM_SEG={info:()=>({song,c:cur.chords.map(a=>a.map(c=>label(c,0)).join(" ")),sec:cur.sec||{}}),stop(){if(st!=="idle")stop();draw(true)},
+  play(a,b,pct){stop();rng=a===0&&b===cur.chords.length-1?null:[a,b];at=lo();loop=true;count=true;ramp=false;bpm=clamp(Math.round(cur.bpm*pct),40,200);ranges();grid();ui();draw(true);$("jmRg").scrollIntoView({behavior:"smooth",block:"start"});start()}};
 list();chips();ranges();grid();modes();steps();today();ui();draw(true);
 })();

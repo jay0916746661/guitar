@@ -66,6 +66,9 @@ function beep(m,t,d){ctx=ctx||new(window.AudioContext||window.webkitAudioContext
 function stop(){clearTimeout(timer);on=-1;pB.textContent="播這小節";aB.textContent="播全部"}
 function play(ids){if(on>=0){stop();draw();return}if(!ids.length)return;let j=0;pB.textContent=aB.textContent="停";const step=()=>{if(j>=ids.length){stop();draw();return}on=ids[j++];bar=bars().findIndex(b=>b.includes(on));beep(midi(cur.n[on]),0,.55);draw();timer=setTimeout(step,520)};step()}
 const KEY=t=>{const s=(window.JAM_SONGS||{})[t],r=[...document.querySelectorAll("#jlL .jl")].find(x=>x.querySelector("b").textContent===t),m=r&&/^([A-G][♭♯]?)(m)?(?![a-z])/.exec((r.querySelectorAll("small")[1]||{}).textContent||"");if(!m)return "C";if(!m[2])return m[1] in SG?m[1]:"C";return ({A:"C",E:"G",B:"D","F♯":"A","C♯":"E",D:"F",G:"B♭",C:"E♭",F:"A♭","B♭":"D♭","E♭":"G♭"})[m[1]]||"C"};
-function load(){const t=Y.textContent;if(on>=0)stop();song=t;box.hidden=!t;if(!t)return;const d=db[t];cur=d?{n:d.n.slice(),k:d.k,p:d.p,o:d.o}:{n:[],k:KEY(t),p:-1,o:0};bar=0;staff.n=-1;draw()}
+function load(){const t=Y.textContent;seg=null;sB.hidden=true;if(on>=0)stop();song=t;box.hidden=!t;if(!t)return;const d=db[t];cur=d?{n:d.n.slice(),k:d.k,p:d.p,o:d.o}:{n:[],k:KEY(t),p:-1,o:0};bar=0;staff.n=-1;draw()}
+// 分段練用：打開並跳到某幾小節；沒點過就請使用者照自己的譜點
+let seg=null;const sB=btn("播這段",()=>{const b=bars();play(b.slice(seg[0],seg[1]+1).flat())});sB.hidden=true;nav.append(sB);
+window.MEL={open(a,b){if(!cur)return;if(cur.demo)load();seg=[a,b];box.open=true;const n=bars().length;bar=Math.min(a,n-1);draw();sB.hidden=n<=a;sB.textContent="播第 "+(a+1)+"–"+(b+1)+" 小節";hint.textContent=n>a&&last()>=0?"這是你點的第 "+(a+1)+"–"+(b+1)+" 小節。":"翻開你的譜，把第 "+(a+1)+"–"+(b+1)+" 小節的音照高低點進來，每小節按一次「小節線」。";window.scrollBy({top:box.getBoundingClientRect().top-130,behavior:"smooth"})}};
 new MutationObserver(load).observe(Y,{childList:true,characterData:true,subtree:true});load();
 })();
