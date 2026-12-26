@@ -1,6 +1,6 @@
 /* 合奏 › 書：把 Mark Levine《爵士樂寶典》（簡體中文版，趙貝露譯）的頁碼對到每首歌。
    只有頁碼、主題名和我們自己寫的練法，不放書的內文、譜例或掃描頁。獨立一個檔，不動 jam.js。
-   IX＝書後索引裡那首歌的頁碼；W＝和弦特徵對到哪一頁；ORD＝建議讀的順序。讀過的記在 localStorage book-v1。 */
+   IX＝書後索引裡那首歌的頁碼；W＝和弦特徵對到哪一頁；ORD＝建議讀的順序。讀過的記在 localStorage book-v1。window.BOOK_MORE（曲名→一行字）可以另外補自己的頁碼，沒有就略過。 */
 (function(){
 const Y=document.getElementById("jmYt"),ST=document.getElementById("jmStp"),LS=document.getElementById("jlL"),S=window.JAM_SONGS;if(!Y||!ST||!LS||!S||document.getElementById("bkB"))return;
 const OFF=15; // Jim 的 PDF：書上第 1 頁＝PDF 第 16 頁
@@ -45,7 +45,7 @@ const box=el("div");box.id="bkB";box.hidden=true;ST.after(box);
 function show(){const t=Y.textContent,c=S[t]&&S[t].c;box.hidden=!c;if(!c)return;const g=el("div","grp");
   find(c).forEach(([k,b])=>{const w=W[k];g.append(row(k,w[0]+"・第 "+w[1]+" 頁",(b.length?"用在第 "+span(b)+" 小節。":"")+w[3]))});
   const p=el("p","",(IX[t]?"書裡也提到這首：第 "+IX[t]+" 頁。":"書後索引沒有這首，照和弦對到上面幾頁。")+"PDF 頁數＝書頁加 "+OFF+"，例如第 "+W[find(c)[0][0]][2]+" 頁是 PDF 第 "+(W[find(c)[0][0]][2]+OFF)+" 頁。");
-  box.replaceChildren(el("h2","","這首對到《爵士樂寶典》"),g,p)}
+  const M=window.BOOK_MORE&&window.BOOK_MORE[t];if(M)p.append(el("br"),M);box.replaceChildren(el("h2","","這首對到《爵士樂寶典》"),g,p)}
 new MutationObserver(show).observe(Y,{childList:true,characterData:true,subtree:true});show();
 // 整本書先讀哪裡
 const ORD=[["ii","1. 大調二五一","第 15–23 頁","Blue Bossa"],["vamp","2. 調式：和弦不動怎麼彈","第 29–30、36 頁","So What"],["blues","3. 藍調","第 219–236 頁","Billie's Bounce"],["mii","4. 小調二五一","第 54–55、67–77 頁","Softly, as in a Morning Sunrise"],["prac","5. 音階怎麼練、找共同音","第 95–102、155–161 頁","Solar"],["dom","6. 比波普音階","第 171–180 頁","Doxy"],["tri","7. 三全音替代","第 260–271 頁","There Is No Greater Love"],["mem","8. 曲式和背歌","第 384–391、411–414 頁","All of Me"],["clave","9. Salsa 和 clave","第 461–472 頁，會跳舞更好懂",""]];
