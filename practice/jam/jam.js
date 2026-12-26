@@ -90,7 +90,7 @@ function sp(root,iv,dg){const l=LT.indexOf(root[0]),r=LP[l]+(root[1]==="♭"?-1:
 const SC={ion:["Ionian（大調）",[0,2,4,5,7,9,11]],lyd:["Lydian",[0,2,4,6,7,9,11]],mix:["Mixolydian",[0,2,4,5,7,9,10]],lyb:["Lydian ♭7",[0,2,4,6,7,9,10]],alt:["Altered",[0,1,3,4,6,8,10]],phd:["Phrygian Dominant（和聲小調第 5 級）",[0,1,4,5,7,8,10]],dor:["Dorian",[0,2,3,5,7,9,10]],mel:["旋律小調",[0,2,3,5,7,9,11]],loc:["Locrian",[0,1,3,5,6,8,10]],dim:["全半減音階",[0,2,3,5,6,8,9,11]]};
 const isD=x=>/^(7|9|13)/.test(x.q),isM=x=>/^(m7|m9|m6|m)$/.test(x.q)||x.q==="m7b5";
 function scale(x,nx){const q=x.q;if(q==="maj7#11")return "lyd";if(/^maj|^6/.test(q))return "ion";if(q==="m6")return "mel";if(q==="m7b5")return "loc";if(q==="dim7")return "dim";if(isM(x))return "dor";if(q==="7#11")return "lyb";if(/alt|#9|#5/.test(q))return "alt";if(q==="7b9"||(q!=="9sus"&&nx&&isM(nx)&&(x.r+5)%12===nx.r))return "phd";return "mix"}
-const BL={"Cold Duck Time":"F","The Chicken":"B♭","Watermelon Man":"F","Mercy, Mercy, Mercy":"B♭","Straight, No Chaser":"B♭","Billie's Bounce":"F","Footprints":"C","Au Privave":"F","Little Wing":"E","12 小節藍調":"G"};
+const BL={"Cold Duck Time":"F","The Chicken":"B♭","Watermelon Man":"F","Mercy, Mercy, Mercy":"B♭","Straight, No Chaser":"B♭","Billie's Bounce":"F","Footprints":"C","Au Privave":"F","Little Wing":"E","Mr. P.C.":"C","12 小節藍調":"G"};
 // 把位：0 全部，其他是起始格
 const WIN=[["全部",0,12],["0–4 格",0,4],["4–8 格",4,8],["8–12 格",8,12]];
 function neck(c){const x=C(c),o=[64,59,55,50,45,40],nx=C(nextOf(...chordAt(now()).slice(0,2))),w=WIN[win];let h="";
@@ -242,7 +242,9 @@ const LIST=[["先練：和弦少、好上手",[
 ["再來：會一直換和弦",[
 ["Au Privave","Charlie Parker","F","12 小節藍調"],["The Days of Wine and Roses","Henry Mancini","F","32 小節"],["There Is No Greater Love","Isham Jones","B♭","AABA 32 小節"],["How Insensitive","Antônio Carlos Jobim","Dm","Bossa"],["Wave","Antônio Carlos Jobim","D","Bossa"],["All the Things You Are","Jerome Kern","A♭","36 小節，中間換好幾個調"],["Cause We've Ended as Lovers","Stevie Wonder，Jeff Beck 版最有名","Cm","慢板"],["Make Me a Memory (Sad Samba)","Grover Washington Jr.","Gm","Samba"],["Night Rhythms","Lee Ritenour","?","融合爵士"],["Travels","Pat Metheny、Lyle Mays","G","慢板"],["James","Pat Metheny、Lyle Mays","D","輕快八分音符"]]],
 ["之後：快，或和弦密",[
-["Stella by Starlight","Victor Young","B♭","32 小節"],["Joy Spring","Clifford Brown","F","每段升半音"],["500 Miles High","Chick Corea","Em","拉丁"],["Bright Size Life","Pat Metheny","D","大跳音程"],["Room 335","Larry Carlton","A","融合爵士"],["Tune 88","Jeff Lorber","?","融合爵士"],["Spain","Chick Corea","Bm","快速拉丁"]]]];
+["Stella by Starlight","Victor Young","B♭","32 小節"],["Joy Spring","Clifford Brown","F","每段升半音"],["500 Miles High","Chick Corea","Em","拉丁"],["Bright Size Life","Pat Metheny","D","大跳音程"],["Room 335","Larry Carlton","A","融合爵士"],["Tune 88","Jeff Lorber","?","融合爵士"],["Spain","Chick Corea","Bm","快速拉丁"]]],
+["Jam 常點 12 首：先難度低的",[
+["Blue Bossa", "Kenny Dorham", "Cm", "Bossa，16 小節"],["Mr. P.C.", "John Coltrane", "Cm", "12 小節小調藍調"],["Doxy", "Sonny Rollins", "B♭", "16 小節"],["Softly, as in a Morning Sunrise", "Sigmund Romberg", "Cm", "AABA 32 小節"],["All of Me", "Gerald Marks、Seymour Simons", "C", "32 小節，和弦換得慢"],["Black Orpheus", "Luiz Bonfá", "Am", "Bossa，32 小節"],["Solar", "Miles Davis", "Cm", "12 小節，不是藍調"],["Recorda Me", "Joe Henderson", "Am", "Bossa，16 小節"],["There Will Never Be Another You", "Harry Warren", "E♭", "32 小節"],["Just Friends", "John Klenner", "G", "32 小節"],["On Green Dolphin Street", "Bronisław Kaper", "E♭", "32 小節，也常用 C"],["Four", "Miles Davis", "E♭", "32 小節"]]]];
 const ALL=LIST.flatMap(a=>a[1]);const LK="impro-v1",LS=["想練","練習中","會了"];let ls={};try{ls=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){}
 const SONGS=window.JAM_SONGS||{};
 function open(t,key){const go=st!=="idle";stop();song=t;const c=SONGS[t]||{};if(c.c){pick(chart(t,c,(/[A-G][♭♯]?m?(?![a-z])/.exec(key)||["C"])[0],guide));if(go)start()}else sheet();$(c.c?"jmRg":"jmY").scrollIntoView({behavior:"smooth",block:"start"})}
