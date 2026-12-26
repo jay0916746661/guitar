@@ -16,7 +16,7 @@ T.append(...A.map(([x],i)=>{const b=el("button","",x);b.type="button";b.onclick=
 $("jmP").after(T,D);D.append(...A.flatMap(a=>a[1]));tab(0);
 // 其他伴奏
 const O=el("div");O.id="flO";O.append(el("h2","","其他伴奏和資料"),...["jmS","lgF","pgF","bkO","ytO"].map($).filter(Boolean));D.after(O);
-const top=()=>{const s=$("sgB");(s&&!s.hidden?s:$("jmTop")).scrollIntoView({behavior:"smooth",block:"start"})};
+const top=p=>{const s=$("sgB"),c=p&&s&&!s.hidden&&s.querySelector(".sgx");(c&&c.children.length?c:s&&!s.hidden?s:$("jmTop")).scrollIntoView({behavior:"smooth",block:"start"})};
 const show=()=>{T.hidden=D.hidden=!$("jmYt").textContent};show();new MutationObserver(show).observe($("jmYt"),{childList:true,characterData:true,subtree:true});
 window.FLOW={top,opened(c){S.open=false;sm.textContent="換一首歌";tab(c?0:A.findIndex(a=>a[0]==="我的譜"));show();setTimeout(()=>c?top():T.scrollIntoView({behavior:"smooth",block:"center"}),60)}};
 if(window.MEL){const o=window.MEL.open;window.MEL.open=(a,b)=>{tab(A.findIndex(x=>x[0]==="譜變指板"));o(a,b)}}

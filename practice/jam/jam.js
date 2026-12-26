@@ -119,7 +119,7 @@ function grips(x,r){const q=x.q,f=(r-4+12)%12,g=(r-9+12)%12,t=Q[q][1],m=t[1]===3
   const B=tri?[null,g,g+2,g+2,g+(m?1:2),null]:q==="m7b5"?[null,g,g+1,g,g+1,null]:q==="dim7"?[null,g,g+1,g-1,g+1,null]:nine!==null?[null,g,sus?g:g+(m?-2:-1),g+s7,g+nine,null]:[null,g,g+2+(b5&&b5<2?b5:0),g+s7,g+(m?1:2),null];
   return [["根音在第 6 弦",A],["根音在第 5 弦",B]].map(([n,a])=>{if(a.some(v=>v!==null&&v<0))a=a.map(v=>v===null?v:v+12);const v=a.filter(z=>z!==null),lo2=Math.min(...v),hi2=Math.max(...v),b=hi2<=4?1:Math.max(1,lo2);let h="";
     for(let i=0;i<6;i++)h+=`<line x1="${30+i*20}" x2="${30+i*20}" y1="26" y2="126" stroke="var(--i2)"/>`;for(let i=0;i<=4;i++)h+=`<line x1="30" x2="130" y1="${26+i*25}" y2="${26+i*25}" stroke="var(--i2)" stroke-width="${i===0&&b===1?4:1}"/>`;
-    if(b>1)h+=`<text x="22" y="43" font-size="13" text-anchor="end" fill="var(--ink)">${b}</text>`;const op=[4,9,2,7,11,4];
+    if(b>1)h+=`<text x="17" y="43" font-size="13" text-anchor="end" fill="var(--ink)">${b}</text>`;const op=[4,9,2,7,11,4];
     a.forEach((z,i)=>{const X=30+i*20;if(z===null){h+=`<text x="${X}" y="18" font-size="13" text-anchor="middle" fill="var(--i2)">×</text>`;return}const iv=(op[i]+z-r+24)%12,col=iv===0?"var(--red)":iv===T3(t)||t.length>3&&iv===T7(t)?"var(--check)":"var(--i2)";if(z===0)h+=`<circle cx="${X}" cy="13" r="6" fill="none" stroke="${col}" stroke-width="2"/>`;else h+=`<circle cx="${X}" cy="${13.5+(z-b+1)*25}" r="9.5" fill="${col}"/><text x="${X}" y="${17.5+(z-b+1)*25}" font-size="10.5" text-anchor="middle" fill="var(--card)">${iv?IV[iv]:"R"}</text>`});
     return `<figure><svg viewBox="0 0 145 134" role="img" aria-label="${n}，由低到高 ${a.map(z=>z===null?"不彈":z).join("、")}">${h}</svg><figcaption>${n}</figcaption></figure>`}).join("")}
 function keys(c){const box=$("jmK");let list;
@@ -273,9 +273,10 @@ const opn=new Set();function list(){const n=[0,0,0];const el=(t,c,x)=>{const e=d
     g.append(r)});D.append(sm,g);return D}));
   $("jlN").textContent=(n[0]+n[1]+n[2])+" 首・練習中 "+n[1]+"・會了 "+n[2]}
 // ---- 給「分段練」用：目前這首的和弦、只循環某幾小節 ----
-window.JAM_SEG={tr:()=>tr,bg:i=>bg(cur.chords[i]),cnt:()=>play&&count&&play.getBeat()<passes[0].g?1+Math.floor(play.getBeat()):0,
+window.JAM_SEG={tap(p){const o=sel;sel="piano";note(p);sel=o},snd(){const b=now();return cur.notes.filter(n=>n.channel===0&&n.startBeat<=b&&b<n.startBeat+Math.max(.4,n.durationBeats)).map(n=>n.pitch+tr)},
+  nx(i,j){const n=cur.chords[i].length;return j<n-1?this.ch(i,j+1):this.ch((i+1)%cur.chords.length,0)},grip(i,j){const a=cur.chords[i],x=C(a[Math.min(j,a.length-1)]);return grips(x,(x.r+tr+12)%12)},tr:()=>tr,bg:i=>bg(cur.chords[i]),cnt:()=>play&&count&&play.getBeat()<passes[0].g?1+Math.floor(play.getBeat()):0,
   now(){const b=now(),[i,j]=chordAt(b);return {i,j,p:(b-cur.at[i])/cur.len[i]}},
   ch(i,j){const a=cur.chords[i],c=a[Math.min(j,a.length-1)],x=C(c),t=Q[x.q][1],rn=rootOf(c);return {n:label(c,tr),k:a.length,r:(x.r+tr+12)%12,t,g:[T3(t),...(t.length>3?[T7(t)]:[])],s:z=>sp(rn,z,x.q==="dim7"&&z===9?6:x.q==="7#9"&&z===3?1:/#11/.test(x.q)&&z===6?3:x.q==="7#5"&&z===8?4:undefined)}},list,today,on:()=>st!=="idle",pos:()=>play?barAt(now()):-1,open:t=>open(t,(ALL.find(a=>a[0]===t)||[])[2]||"C"),mark(t){if(!ls[t]){ls[t]=1;keep();list()}today()},info:()=>({song,c:cur.chords.map(a=>a.map(c=>label(c,0)).join(" ")),sec:cur.sec||{}}),stop(){if(st!=="idle")stop();draw(true)},
-  play(a,b,pct){stop();rng=a===0&&b===cur.chords.length-1?null:[a,b];at=lo();loop=true;count=true;ramp=false;bpm=clamp(Math.round(cur.bpm*pct),40,200);ranges();grid();ui();draw(true);if(window.FLOW)window.FLOW.top();else $("jmRg").scrollIntoView({behavior:"smooth",block:"start"});start()}};
+  play(a,b,pct){stop();rng=a===0&&b===cur.chords.length-1?null:[a,b];at=lo();loop=true;count=true;ramp=false;bpm=clamp(Math.round(cur.bpm*pct),40,200);ranges();grid();ui();draw(true);if(window.FLOW)window.FLOW.top(1);else $("jmRg").scrollIntoView({behavior:"smooth",block:"start"});start()}};
 list();chips();ranges();grid();modes();steps();today();ui();draw(true);
 })();
