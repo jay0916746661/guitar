@@ -234,7 +234,7 @@ function steps(){const b=$("jmStp");b.hidden=!song||!has(song);if(b.hidden)retur
 // ---- 今天練什麼：先挑「練習中」裡最久沒碰的，今天練滿 15 分鐘就換下一首 ----
 function todayPick(){const c=ALL.map(a=>a[0]).filter(t=>has(t)&&(ls[t]|0)!==2),d=day(),full=t=>{const r=lg.s[t];return r&&r.last===d&&r.day>=900},a=c.filter(t=>(ls[t]|0)===1&&!full(t));
   a.sort((x,y)=>{const p=lg.s[x]||{last:""},q=lg.s[y]||{last:""},P=p.last===d?0:1,Q2=q.last===d?0:1;return P-Q2||p.last.localeCompare(q.last)});return a[0]||c.find(t=>!full(t))||null}
-function today(){const t=todayPick(),m=lg.d[day()]?Math.round(lg.d[day()]/60)||"不到 1":0;$("jmTd").hidden=!t;if(!t)return;const i=nextStep(t),r=lg.s[t];$("jmTdT").textContent=t;$("jmTdS").textContent="第 "+(i+1)+" 步："+STEP[i][0]+(r&&r.last?"　上次 "+r.last.slice(5).replace("-","/"):"");$("jmTdB").onclick=()=>goStep(t,i);
+function today(){const t=todayPick(),m=lg.d[day()]?Math.round(lg.d[day()]/60)||"不到 1":0;$("jmTd").hidden=!t;if(!t)return;const i=nextStep(t),r=lg.s[t];$("jmTdT").textContent=t;$("jmTdS").textContent="第 "+(i+1)+" 步："+STEP[i][0]+(r&&r.last?"　上次 "+r.last.slice(5).replace("-","/"):"");$("jmTdB").onclick=()=>goStep(t,i);{const g=window.SEG&&window.SEG.info(t);if(g){$("jmTdS").textContent=g+(r&&r.last?"　上次 "+r.last.slice(5).replace("-","/"):"");$("jmTdB").onclick=()=>window.SEG.start(t)}}
   $("jmTdD").innerHTML=[6,5,4,3,2,1,0].map(n=>{const s=lg.d[day(n)]||0;return '<i class="'+(s>=900?"f":s>0?"h":"")+'"></i>'}).join("")+"<span>今天 "+m+" 分鐘</span>"}
 // ---- 即興練習清單：曲名、作者或代表版本、調、形式。「?」＝調還沒查到可靠來源 ----
 const LIST=[["先練：和弦少、好上手",[
@@ -248,7 +248,7 @@ const LIST=[["先練：和弦少、好上手",[
 ["跟影片練 7 首",[["Autumn Leaves", "Joseph Kosma", "Gm", "32 小節"],["Fly Me to the Moon", "Bart Howard", "C", "32 小節"],["Summertime", "George Gershwin", "Am", "16 小節，慢"],["Take the A Train", "Billy Strayhorn", "C", "AABA 32 小節"],["The Girl from Ipanema", "Antônio Carlos Jobim", "F", "Bossa，40 小節"],["Misty", "Erroll Garner", "E♭", "AABA 32 小節，慢板"],["Giant Steps", "John Coltrane", "B、G、E♭ 三個調", "16 小節，很快"]]]];
 const ALL=LIST.flatMap(a=>a[1]);const LK="impro-v1",LS=["想練","練習中","會了"];let ls={};try{ls=JSON.parse(localStorage.getItem(LK)||"{}")||{}}catch(e){}
 const SONGS=window.JAM_SONGS||{};
-function open(t,key){const go=st!=="idle";stop();song=t;const c=SONGS[t]||{};if(c.c){pick(chart(t,c,(/[A-G][♭♯]?m?(?![a-z])/.exec(key)||["C"])[0],guide));if(go)start()}else sheet();$(c.c?"jmRg":"jmY").scrollIntoView({behavior:"smooth",block:"start"})}
+function open(t,key){const go=st!=="idle";stop();song=t;const c=SONGS[t]||{};if(c.c){pick(chart(t,c,(/[A-G][♭♯]?m?(?![a-z])/.exec(key)||["C"])[0],guide));if(go)start()}else sheet();if(window.FLOW)window.FLOW.opened(!!c.c);else $(c.c?"jmRg":"jmY").scrollIntoView({behavior:"smooth",block:"start"})}
 // 我的譜：照片存在這台裝置（IndexedDB），不會傳出去
 const DB=new Promise((ok,no)=>{try{const q=indexedDB.open("jam-scores",1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});DB.catch(()=>{});
 const kv=async(m,f)=>{const s=(await DB).transaction("s",m).objectStore("s");return new Promise((ok,no)=>{const q=f(s);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
@@ -261,14 +261,16 @@ async function sheet(){const box=$("jmY");box.hidden=!song;if(!song)return;const
   $("jmYi").replaceChildren(...a.map((f,i)=>{const d=document.createElement("div"),m=document.createElement("img"),x=document.createElement("button"),u=URL.createObjectURL(f);urls.push(u);m.src=u;m.alt=t+" 我的譜第 "+(i+1)+" 頁";x.type="button";x.textContent="拿掉這頁";x.onclick=async()=>{a.splice(i,1);try{await kv("readwrite",s=>s.put(a,t))}catch(e){}sheet()};d.append(m,x);return d}))}
 $("jmYf").onchange=async e=>{const t=song,f=[...e.target.files].filter(x=>x.type.startsWith("image/"));e.target.value="";if(!t||!f.length)return;try{const a=await kv("readonly",s=>s.get(t))||[];await kv("readwrite",s=>s.put(a.concat(f),t));sheet()}catch(x){$("jmYn").textContent="這台裝置存不了照片。"}};
 $("jmYg").onclick=()=>{guide=!guide;const c=SONGS[song];if(!c||!c.c)return;const go=st!=="idle",b=play?cur.at[barAt(now())]:at,o=bpm,h=tr;stop();{const r=rng;cur=chart(song,c,cur.key,guide);rng=r}bpm=o;tr=h;at=b;chips();ui();draw(true);sheet();if(go)start()};
-function list(){const n=[0,0,0];const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
-  $("jlL").replaceChildren(...LIST.flatMap(([h,a])=>{const g=el("div","grp");a.forEach(([t,by,k,f,bl])=>{const r=el("div","jl"),d=el("div"),v=ls[t]|0;n[v]++;d.append(el("b","",t),el("small","",by),el("small","",(k==="?"?"調待查":k)+"・"+f));
+const opn=new Set();function list(){const n=[0,0,0];const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+  const q=(($("jlQ")||{}).value||"").trim().toLowerCase(),nz=s=>s.toLowerCase().replace(/♭/g,"b").replace(/[’']/g,"");ALL.forEach(a=>n[ls[a[0]]|0]++);const doing=ALL.filter(a=>(ls[a[0]]|0)===1);
+  const G=q?[["找到的歌",ALL.filter(a=>nz(a.join(" ")).includes(nz(q)))]]:LIST.map(([h,a])=>[h,a.filter(x=>!doing.includes(x))]).filter(x=>x[1].length);if(!q&&doing.length)G.unshift(["練習中",doing]);
+  $("jlL").replaceChildren(...G.map(([h,a])=>{const D=el("details","jld"),g=el("div","grp"),sm=el("summary","",h);sm.append(el("small","",a.length+" 首"));D.open=!!q||h==="練習中"||opn.has(h);D.ontoggle=()=>{D.open?opn.add(h):opn.delete(h)};a.forEach(([t,by,k,f,bl])=>{const r=el("div","jl"),d=el("div"),v=ls[t]|0;d.append(el("b","",t),el("small","",by),el("small","",(k==="?"?"調待查":k)+"・"+f));
     const s=el("button","s"+v,LS[v]);s.type="button";s.setAttribute("aria-label",t+"："+LS[v]+"，按一下換狀態");s.onclick=()=>{ls[t]=(v+1)%3;keep();list();today()};r.append(d,s);
     const p=el("button","jp",has(t)?"練":"放譜");p.type="button";p.setAttribute("aria-label",t+(has(t)?"：看譜跟著練":"：放我的譜"));p.onclick=()=>open(t,k);r.append(p);
-    g.append(r)});return [el("p","jlh",h),g]}));
+    g.append(r)});D.append(sm,g);return D}));
   $("jlN").textContent=(n[0]+n[1]+n[2])+" 首・練習中 "+n[1]+"・會了 "+n[2]}
 // ---- 給「分段練」用：目前這首的和弦、只循環某幾小節 ----
-window.JAM_SEG={info:()=>({song,c:cur.chords.map(a=>a.map(c=>label(c,0)).join(" ")),sec:cur.sec||{}}),stop(){if(st!=="idle")stop();draw(true)},
-  play(a,b,pct){stop();rng=a===0&&b===cur.chords.length-1?null:[a,b];at=lo();loop=true;count=true;ramp=false;bpm=clamp(Math.round(cur.bpm*pct),40,200);ranges();grid();ui();draw(true);$("jmRg").scrollIntoView({behavior:"smooth",block:"start"});start()}};
+window.JAM_SEG={list,today,on:()=>st!=="idle",pos:()=>play?barAt(now()):-1,open:t=>open(t,(ALL.find(a=>a[0]===t)||[])[2]||"C"),mark(t){if(!ls[t]){ls[t]=1;keep();list()}today()},info:()=>({song,c:cur.chords.map(a=>a.map(c=>label(c,0)).join(" ")),sec:cur.sec||{}}),stop(){if(st!=="idle")stop();draw(true)},
+  play(a,b,pct){stop();rng=a===0&&b===cur.chords.length-1?null:[a,b];at=lo();loop=true;count=true;ramp=false;bpm=clamp(Math.round(cur.bpm*pct),40,200);ranges();grid();ui();draw(true);if(window.FLOW)window.FLOW.top();else $("jmRg").scrollIntoView({behavior:"smooth",block:"start"});start()}};
 list();chips();ranges();grid();modes();steps();today();ui();draw(true);
 })();
