@@ -15,7 +15,7 @@ with sync_playwright() as p:
     g.click('[data-p=gtr]'); time.sleep(.5); print('uni',g.locator('#uni .box').count()); g.click('[data-g=songs]'); time.sleep(1);
     g.click('[data-p=jam]'); time.sleep(12); print('jam',g.locator('#jlL .jl').count(),repr(g.inner_text('#jmX')) if g.locator('#jmX').count() else 'staged',g.locator('canvas').count())
     print('today',g.inner_text('#jmTdT'),'/',g.inner_text('#jmTdS')); names=g.locator('#jlL .jl b').all_inner_texts(); bad=[]
-    for n in range(40):                                            # 每首都打開，逐小節看指板、四種模式
+    for n in range(47):                                            # 每首都打開，逐小節看指板、四種模式
         g.locator('#jlL .jp').nth(n).click(); bars=g.locator('#jmB button').count(); ok=g.locator('#jmStp').is_visible()
         if ok:
             r=g.evaluate("""()=>{const o=[];for(const m of ['g37','scale','grip','tone']){document.querySelector('#jmMo [data-m='+m+']').click();document.querySelectorAll('#jmB button').forEach(b=>{b.click();const t=document.getElementById('jmTx').innerText+document.getElementById('jmGr').innerHTML;if(/undefined|NaN|null/.test(t))o.push(b.textContent+m)})}return o}""")

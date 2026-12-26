@@ -1,6 +1,6 @@
 # 樂器與跳舞練習
 
-爵士三重奏伴奏、40 首即興練習清單、吉他和弦與指板、bachata 招式與節拍器。從 Jim 的總面板拆出來的練習版。
+爵士三重奏伴奏、47 首即興練習清單、吉他和弦與指板、bachata 招式與節拍器。從 Jim 的總面板拆出來的練習版。
 
 - 打開：https://jay0916746661.github.io/guitar/practice/
 - 程式：[`practice/`](practice/)

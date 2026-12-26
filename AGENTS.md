@@ -14,6 +14,8 @@
 | 即興練習清單的和弦譜 | `practice/jam/songs.js` |
 | 合奏頁：段落循環、自動加速、指板、按法、六步練習、練習紀錄、清單 | `practice/jam/jam.js`（六步的文字在 `STEP`，按法在 `grips()`，音階對應在 `scale()`） |
 | 每首歌對到《爵士樂寶典》哪幾頁、建議讀的順序 | `practice/jam/book.js`（只放頁碼、主題名和自己寫的練法，不放書的內文、譜例或掃描頁） |
+| 每首歌的 YouTube 伴奏與教學連結 | `practice/jam/yt.js`（只放連結，新增前先確認影片還在） |
+| 譜變指板（點五線譜，轉成指板和 TAB） | `practice/jam/staff.js`（歌的旋律由使用者自己點，不要在程式裡附任何歌的旋律） |
 | 3D 舞台、燈光、三重奏聲音 | `practice/src/stage/`，改完要重新建置 |
 | 樂器模型和烘焙光影（Blender） | `practice/src/blender/`，只當參考，路徑和原始模型不在這裡 |
 | Logic 伴奏（五段分軌循環，速度固定） | `practice/jam/logic.js`、音檔在 `practice/jam/logic/` |
@@ -53,4 +55,4 @@ Jim 要的是「實際幫他練會」：譜、按法、慢速、循環、紀錄�
 做了什麼、改了哪些檔案、測試結果、沒做到什麼。
 
 ## 使用者資料存在哪
-都在使用者自己的瀏覽器：`localStorage` 的 `prac-v1`、`jam-v1`、`impro-v1`、`impro-log-v1`、`chordmap-v1`、`book-v1`，自己加的譜照片在 IndexedDB。改名會讓 Jim 的練習紀錄不見。
+都在使用者自己的瀏覽器：`localStorage` 的 `prac-v1`、`jam-v1`、`impro-v1`、`impro-log-v1`、`chordmap-v1`、`book-v1`、`mel-v1`，自己加的譜照片在 IndexedDB。改名會讓 Jim 的練習紀錄不見。
