@@ -15,7 +15,7 @@
 | 合奏頁：段落循環、自動加速、指板、按法、六步練習、練習紀錄、清單 | `practice/jam/jam.js`（六步的文字在 `STEP`，按法在 `grips()`，音階對應在 `scale()`） |
 | 每首歌對到《爵士樂寶典》哪幾頁、建議讀的順序 | `practice/jam/book.js`（只放頁碼、主題名和自己寫的練法，不放書的內文、譜例或掃描頁） |
 | 每首歌的 YouTube 伴奏與教學連結 | `practice/jam/yt.js`（只放連結，新增前先確認影片還在） |
-| 分段練（4 小節一段、接起來、整首，過關紀錄） | `practice/jam/seg.js`（循環靠 `jam.js` 最後的 `window.JAM_SEG`） |
+| 分段練（4 小節一段、接起來、整首，過關紀錄） | `practice/jam/seg.js`；曲子形狀圖、跟著和弦走的指板也在這裡。和弦顏色 `--cM` 大調、`--cm` 小調、`--cD` 屬七、`--co` 減，整頁共用（循環靠 `jam.js` 最後的 `window.JAM_SEG`） |
 | 合奏頁的區塊順序、選歌收合與搜尋、「這首的資料」分頁 | `practice/jam/flow.js`（最後載入，只搬區塊） |
 | 譜變指板（點五線譜，轉成指板和 TAB） | `practice/jam/staff.js`（歌的旋律由使用者自己點，不要在程式裡附任何歌的旋律） |
 | 3D 舞台、燈光、三重奏聲音 | `practice/src/stage/`，改完要重新建置 |

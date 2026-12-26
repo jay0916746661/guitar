@@ -25,6 +25,6 @@ with sync_playwright() as p:
     seen=[]
     for _ in range(26): time.sleep(.5); seen.append(g.inner_text('#jmI').split('／')[0]+'@'+g.inner_text('#jmVo'))
     print('loop2',list(dict.fromkeys(seen))); g.locator('#jmStL .jl button').first.click(); g.click('#jmG'); print(g.inner_text('#jmStN'),'|',g.inner_text('#jmTdD'))
-    print('seg',g.inner_text('#sgB .sgc b'),g.locator('#sgB .sgd i').count()); print('book',g.locator('#bkB .jl').count(),g.locator('#bkO .jl').count(),g.inner_text('#bkB h2')); print('w',g.evaluate('document.documentElement.scrollWidth'),'ERR',er); b.close()
+    print('seg',g.inner_text('#sgB .sgc b'),g.locator('#sgB .sgm button').count()); print('book',g.locator('#bkB .jl').count(),g.locator('#bkO .jl').count(),g.inner_text('#bkB h2')); print('w',g.evaluate('document.documentElement.scrollWidth'),'ERR',er); b.close()
 s.terminate()
 sys.exit(1 if er else 0)
